@@ -1,0 +1,91 @@
+.robot-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.robot-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 8px rgba(124, 58, 237, 0.3));
+}
+
+.robot-avatar.animated .robot-head {
+  animation: headNod 3s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.robot-avatar.animated .robot-eye {
+  animation: blink 4s ease-in-out infinite;
+}
+
+.robot-avatar.animated .robot-pupil {
+  animation: eyeMove 5s ease-in-out infinite;
+}
+
+.robot-avatar.animated .robot-mouth {
+  animation: mouthBlink 3s ease-in-out infinite;
+}
+
+.robot-avatar.animated .robot-antenna {
+  animation: antennaPulse 2s ease-in-out infinite;
+}
+
+.robot-avatar.animated .robot-antenna-line {
+  animation: antennaPulse 2s ease-in-out infinite;
+}
+
+.robot-avatar.animated .robot-body {
+  animation: bodyFloat 3s ease-in-out infinite;
+}
+
+.robot-avatar.animated .robot-arm.left-arm {
+  animation: armWave 4s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.robot-avatar.animated .robot-arm.right-arm {
+  animation: armWave 4s ease-in-out infinite 0.2s;
+  transform-origin: top center;
+}
+
+@keyframes headNod {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(2px) rotate(-2deg); }
+  75% { transform: translateY(2px) rotate(2deg); }
+}
+
+@keyframes blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes eyeMove {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(1px, -1px); }
+  50% { transform: translate(-1px, 1px); }
+  75% { transform: translate(1px, 1px); }
+}
+
+@keyframes mouthBlink {
+  0%, 90%, 100% { opacity: 1; }
+  95% { opacity: 0.3; }
+}
+
+@keyframes antennaPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.1); }
+}
+
+@keyframes bodyFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes armWave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+

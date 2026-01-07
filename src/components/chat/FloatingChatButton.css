@@ -1,0 +1,204 @@
+/* Modern Floating Chat Button - Animasyonlar İyileştirildi */
+
+.chat-bubble-container {
+  position: fixed;
+  right: 2rem;
+  bottom: 7rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.chat-bubble-button {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed 0%, #db2777 50%, #06b6d4 100%);
+  border: 3px solid rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  box-shadow: 
+    0 8px 32px rgba(124, 58, 237, 0.6),
+    0 0 30px rgba(219, 39, 119, 0.5),
+    0 0 50px rgba(6, 182, 212, 0.4),
+    inset 0 2px 10px rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: visible;
+  animation: floatButton 3s ease-in-out infinite, gradientGlow 3s ease infinite;
+}
+
+@keyframes floatButton {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes gradientGlow {
+  0%, 100% { 
+    box-shadow: 
+      0 8px 32px rgba(124, 58, 237, 0.6),
+      0 0 30px rgba(219, 39, 119, 0.5),
+      0 0 50px rgba(6, 182, 212, 0.4),
+      inset 0 2px 10px rgba(255, 255, 255, 0.3);
+  }
+  50% { 
+    box-shadow: 
+      0 12px 40px rgba(124, 58, 237, 0.8),
+      0 0 40px rgba(219, 39, 119, 0.7),
+      0 0 60px rgba(6, 182, 212, 0.6),
+      inset 0 2px 10px rgba(255, 255, 255, 0.4);
+  }
+}
+
+.chat-bubble-button::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed, #db2777, #06b6d4, #7c3aed);
+  background-size: 300% 300%;
+  opacity: 0.4;
+  z-index: -1;
+  animation: gradientShift 4s ease infinite, pulseRing 2s ease-in-out infinite;
+  filter: blur(8px);
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes pulseRing {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.2); opacity: 0.7; }
+}
+
+.chat-bubble-button:hover::before {
+  opacity: 0.8;
+  filter: blur(12px);
+}
+
+.chat-bubble-button:hover {
+  transform: scale(1.15) translateY(-4px);
+  box-shadow: 
+    0 16px 48px rgba(124, 58, 237, 0.8),
+    0 0 50px rgba(219, 39, 119, 0.7),
+    0 0 70px rgba(6, 182, 212, 0.6),
+    inset 0 2px 15px rgba(255, 255, 255, 0.4);
+  border-color: rgba(255, 255, 255, 0.8);
+  background: linear-gradient(135deg, #6d28d9 0%, #be185d 50%, #0891b2 100%);
+  animation: none;
+}
+
+.chat-bubble-button:active {
+  transform: scale(1.05);
+}
+
+.chat-bubble-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+  box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.3);
+}
+
+.chat-bubble-icon {
+  font-size: 2.25rem;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
+  animation: bounceIcon 2s ease-in-out infinite;
+  transition: transform 0.3s ease;
+}
+
+@keyframes bounceIcon {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(5deg); }
+}
+
+.chat-bubble-button:hover .chat-bubble-avatar {
+  transform: scale(1.1);
+}
+
+.chat-bubble-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 3px solid white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+  animation: pulseBadge 2s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes pulseBadge {
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4); }
+  50% { transform: scale(1.1); box-shadow: 0 6px 16px rgba(239, 68, 68, 0.6); }
+}
+
+.chat-bubble-tooltip {
+  padding: 0.875rem 1.25rem;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+  backdrop-filter: blur(20px);
+  color: white;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(10px) scale(0.9);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  max-width: 200px;
+  margin-bottom: 0.75rem;
+}
+
+.chat-bubble-container:hover .chat-bubble-tooltip {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .chat-bubble-container {
+    right: 1.5rem;
+    bottom: 6rem;
+  }
+
+  .chat-bubble-button {
+    width: 56px;
+    height: 56px;
+  }
+
+  .chat-bubble-tooltip {
+    display: none;
+  }
+
+  .chat-bubble-badge {
+    width: 20px;
+    height: 20px;
+    font-size: 0.625rem;
+    border-width: 2px;
+  }
+}
+
