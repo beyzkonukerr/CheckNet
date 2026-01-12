@@ -191,7 +191,8 @@ export class GamificationService {
    * Check and unlock badges
    */
   private static async checkBadges(stats: UserStats): Promise<void> {
-    return new Promise(async (resolve) => {
+    return new Promise<void>((resolve) => {
+      (async () => {
       const unlockedBadges: UserBadge[] = [];
       
       for (const badgeDef of this.BADGES) {
@@ -256,6 +257,7 @@ export class GamificationService {
       }
       
       resolve();
+      })();
     });
   }
 

@@ -34,6 +34,7 @@ export function SpeedTestPage() {
     if (downloadSpeed !== null && downloadSpeed > 0) {
       animateValue(0, downloadSpeed, (val) => setAnimatedSpeed(val));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [downloadSpeed]);
 
   const loadTestHistory = async () => {
@@ -351,7 +352,7 @@ export function SpeedTestPage() {
                     <span className="speedometer-placeholder">0</span>
                   )}
                 </div>
-                <div className="speedometer-unit">Megabit/saniye</div>
+                <div className="speedometer-unit">Megabit / Saniye</div>
                 {isRunning && (
                   <div className="speedometer-phase">
                     {currentTestPhase || 'Test başlatılıyor...'}
@@ -371,9 +372,16 @@ export function SpeedTestPage() {
 
           <div className="speed-test-results">
             <div className="speed-result">
-              <div className="speed-label">Ping (ms)</div>
+              <div className="speed-label">Ping</div>
               <div className="speed-value">
-                {ping !== null ? `${ping} ms` : '--'}
+                {ping !== null ? (
+                  <>
+                    <span className="speed-number">{ping}</span>
+                    <span className="speed-unit">ms</span>
+                  </>
+                ) : (
+                  '--'
+                )}
               </div>
               {jitter !== null && (
                 <div className="speed-sub-value">
@@ -388,9 +396,16 @@ export function SpeedTestPage() {
             </div>
 
             <div className="speed-result primary">
-              <div className="speed-label">İndirme Hızı (Mbps)</div>
+              <div className="speed-label">İndirme Hızı</div>
               <div className="speed-value">
-                {downloadSpeed !== null ? `${downloadSpeed.toFixed(2)}` : '--'}
+                {downloadSpeed !== null ? (
+                  <>
+                    <span className="speed-number">{downloadSpeed.toFixed(2)}</span>
+                    <span className="speed-unit">Mbps</span>
+                  </>
+                ) : (
+                  '--'
+                )}
               </div>
               {(isRunning || downloadSpeed !== null) && (
                 <div className="speed-bar">
@@ -403,9 +418,16 @@ export function SpeedTestPage() {
             </div>
 
             <div className="speed-result">
-              <div className="speed-label">Yükleme Hızı (Mbps)</div>
+              <div className="speed-label">Yükleme Hızı</div>
               <div className="speed-value">
-                {uploadSpeed !== null ? `${uploadSpeed.toFixed(2)}` : '--'}
+                {uploadSpeed !== null ? (
+                  <>
+                    <span className="speed-number">{uploadSpeed.toFixed(2)}</span>
+                    <span className="speed-unit">Mbps</span>
+                  </>
+                ) : (
+                  '--'
+                )}
               </div>
               {(isRunning || uploadSpeed !== null) && (
                 <div className="speed-bar">
@@ -467,31 +489,27 @@ export function SpeedTestPage() {
           {/* Statistics */}
           {stats && stats.totalTests > 0 && (
             <div className="statistics-container">
-              <h3 className="statistics-title">📊 İstatistikler</h3>
+              <h3 className="statistics-title">İstatistikler</h3>
               <div className="statistics-grid">
                 <div className="stat-item">
-                  <div className="stat-label">Toplam Test</div>
-                  <div className="stat-value">{stats.totalTests}</div>
-                </div>
-                <div className="stat-item">
                   <div className="stat-label">Ortalama Ping</div>
-                  <div className="stat-value">{stats.averagePing} ms</div>
+                  <div className="stat-value">{stats.averagePing} <span className="stat-unit">ms</span></div>
                 </div>
                 <div className="stat-item">
                   <div className="stat-label">Ortalama İndirme</div>
-                  <div className="stat-value">{stats.averageDownload.toFixed(2)} Mbps</div>
+                  <div className="stat-value">{stats.averageDownload.toFixed(2)} <span className="stat-unit">Mbps</span></div>
                 </div>
                 <div className="stat-item">
                   <div className="stat-label">Ortalama Yükleme</div>
-                  <div className="stat-value">{stats.averageUpload.toFixed(2)} Mbps</div>
+                  <div className="stat-value">{stats.averageUpload.toFixed(2)} <span className="stat-unit">Mbps</span></div>
                 </div>
-                <div className="stat-item">
+                <div className="stat-item stat-item-best">
                   <div className="stat-label">En İyi Ping</div>
-                  <div className="stat-value" style={{ color: '#10b981' }}>{stats.bestPing} ms</div>
+                  <div className="stat-value">{stats.bestPing} <span className="stat-unit">ms</span></div>
                 </div>
-                <div className="stat-item">
+                <div className="stat-item stat-item-best">
                   <div className="stat-label">En İyi İndirme</div>
-                  <div className="stat-value" style={{ color: '#10b981' }}>{stats.bestDownload.toFixed(2)} Mbps</div>
+                  <div className="stat-value">{stats.bestDownload.toFixed(2)} <span className="stat-unit">Mbps</span></div>
                 </div>
               </div>
             </div>
@@ -545,138 +563,93 @@ export function SpeedTestPage() {
       {showResultsModal && downloadSpeed !== null && (
         <div className="results-modal-overlay" onClick={() => setShowResultsModal(false)}>
           <div className="results-modal" onClick={(e) => e.stopPropagation()}>
-            <button 
-              className="results-modal-close"
-              onClick={() => setShowResultsModal(false)}
-            >
-              ×
-            </button>
             
-            <h2 className="results-modal-title">İnternet Hız Testi</h2>
+            <div className="results-modal-header">
+              <h2 className="results-modal-title">Hız Testi Sonuçları</h2>
+              <button 
+                className="results-modal-close"
+                onClick={() => setShowResultsModal(false)}
+                aria-label="Kapat"
+              >
+                ×
+              </button>
+            </div>
             
             <div className="results-modal-content">
-              <div className="results-row">
-                <div className="result-item">
-                  <div className="result-label">İndirme</div>
-                  <div className="result-value">{downloadSpeed.toFixed(1)}</div>
-                  <div className="result-unit">Mb/sn. indirme</div>
+              {/* Main Speed Results */}
+              <div className="results-main">
+                <div className="result-card">
+                  <div className="result-icon">⬇️</div>
+                  <div className="result-main-value">{downloadSpeed.toFixed(1)}</div>
+                  <div className="result-main-label">İndirme Hızı</div>
+                  <div className="result-main-unit">Mbps</div>
                 </div>
                 
-                <div className="result-item">
-                  <div className="result-label">Yükleme</div>
-                  <div className="result-value">{uploadSpeed?.toFixed(1) || '--'}</div>
-                  <div className="result-unit">Mb/sn. yükleme</div>
+                <div className="result-card">
+                  <div className="result-icon">⬆️</div>
+                  <div className="result-main-value">{uploadSpeed?.toFixed(1) || '0.0'}</div>
+                  <div className="result-main-label">Yükleme Hızı</div>
+                  <div className="result-main-unit">Mbps</div>
                 </div>
               </div>
 
-              <div className="results-details">
-                <div className="result-detail">
-                  <span className="detail-label">Gecikme:</span>
-                  <span className="detail-value">{ping} ms.</span>
+              {/* Additional Details */}
+              <div className="results-info">
+                <div className="info-item">
+                  <span className="info-label">Gecikme</span>
+                  <span className="info-value">{ping} ms</span>
                 </div>
                 {lastTestResult?.serverLocation && (
-                  <div className="result-detail">
-                    <span className="detail-label">Sunucu:</span>
-                    <span className="detail-value">{lastTestResult.serverLocation}</span>
+                  <div className="info-item">
+                    <span className="info-label">Sunucu</span>
+                    <span className="info-value">{lastTestResult.serverLocation}</span>
                   </div>
                 )}
               </div>
 
+              {/* Connection Status */}
               {(() => {
                 const message = getConnectionMessage();
                 return message && (
-                  <div className="connection-message">
-                    <p className="connection-title">{message.title}</p>
-                    <p className="connection-description">{message.description}</p>
+                  <div className="connection-status">
+                    <div className="status-title">{message.title}</div>
+                    <div className="status-desc">{message.description}</div>
                   </div>
                 );
               })()}
 
-              {/* Share Buttons */}
-              <div className="share-buttons">
-                <h3 className="share-title">Paylaş</h3>
-                <div className="share-buttons-grid">
-                  <button
-                    className="share-btn twitter"
-                    onClick={() => lastTestResult && ShareService.shareToTwitter(lastTestResult)}
-                    title="Twitter'da Paylaş"
-                  >
-                    🐦 Twitter
-                  </button>
-                  <button
-                    className="share-btn facebook"
-                    onClick={() => lastTestResult && ShareService.shareToFacebook(lastTestResult)}
-                    title="Facebook'ta Paylaş"
-                  >
-                    📘 Facebook
-                  </button>
-                  <button
-                    className="share-btn clipboard"
-                    onClick={async () => {
-                      if (lastTestResult) {
-                        const success = await ShareService.copyToClipboard(lastTestResult);
-                        if (success) {
-                          alert('Sonuçlar panoya kopyalandı!');
-                        }
-                      }
-                    }}
-                    title="Panoya Kopyala"
-                  >
-                    📋 Kopyala
-                  </button>
-                  {typeof navigator !== 'undefined' && 'share' in navigator && (
-                    <button
-                      className="share-btn native"
-                      onClick={async () => {
-                        if (lastTestResult) {
-                          await ShareService.shareNative(lastTestResult);
-                        }
-                      }}
-                      title="Paylaş"
-                    >
-                      📤 Paylaş
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Export Buttons */}
-              <div className="export-buttons">
-                <h3 className="export-title">Dışa Aktar</h3>
-                <div className="export-buttons-grid">
-                  <button
-                    className="btn btn-secondary"
-                    onClick={async () => {
-                      const csv = await ExportService.exportSpeedTestsToCSV();
-                      ExportService.downloadCSV(csv, `hiz-testi-${new Date().toISOString().split('T')[0]}.csv`);
-                    }}
-                  >
-                    📊 CSV İndir
-                  </button>
-                  <button
-                    className="btn btn-secondary"
-                    onClick={() => ExportService.generatePDFReport('speed-test')}
-                  >
-                    📄 PDF Rapor
-                  </button>
-                </div>
-              </div>
-
-              <div className="results-modal-actions">
+              {/* Actions */}
+              <div className="results-actions">
                 <button
-                  className="btn btn-secondary"
-                  onClick={() => setShowResultsModal(false)}
+                  className="action-btn action-share"
+                  onClick={async () => {
+                    if (lastTestResult) {
+                      const success = await ShareService.copyToClipboard(lastTestResult);
+                      if (success) {
+                        alert('Sonuçlar panoya kopyalandı!');
+                      }
+                    }
+                  }}
                 >
-                  Kapat
+                  📋 Kopyala
                 </button>
                 <button
-                  className="btn btn-primary"
+                  className="action-btn action-export"
+                  onClick={async () => {
+                    const csv = await ExportService.exportSpeedTestsToCSV();
+                    ExportService.downloadCSV(csv, `hiz-testi-${new Date().toISOString().split('T')[0]}.csv`);
+                  }}
+                >
+                  📊 CSV
+                </button>
+                <button
+                  className="action-btn action-primary"
                   onClick={() => {
                     setShowResultsModal(false);
                     runSpeedTest();
                   }}
                 >
-                  Tekrar Test Et
+                  🔄 Tekrar Test Et
                 </button>
               </div>
             </div>

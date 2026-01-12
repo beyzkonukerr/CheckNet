@@ -147,3 +147,4 @@ export function RobotAvatar({ size = 48, animated = true }: RobotAvatarProps) {
   );
 }
 
+

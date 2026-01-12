@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Line, Bar, Doughnut } from 'react-chartjs-2';
+import { Line, Bar, Doughnut, Radar, PolarArea } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -8,6 +8,7 @@ import {
   LineElement,
   BarElement,
   ArcElement,
+  RadialLinearScale,
   Title,
   Tooltip,
   Legend,
@@ -19,6 +20,7 @@ import './HistoryPage.css';
 ChartJS.register(
   CategoryScale,
   LinearScale,
+  RadialLinearScale,
   PointElement,
   LineElement,
   BarElement,
@@ -30,21 +32,27 @@ ChartJS.register(
 
 export function HistoryPage() {
   const [stats, setStats] = useState<OutageStats | null>(null);
+  const [reports, setReports] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadStats();
+    loadData();
     // Refresh stats every 30 seconds
-    const interval = setInterval(loadStats, 30000);
+    const interval = setInterval(loadData, 30000);
     return () => clearInterval(interval);
   }, []);
 
-  const loadStats = async () => {
+  const loadData = async () => {
     try {
-      const data = await OutageService.getStatistics();
-      setStats(data);
+      const [statsData, reportsData] = await Promise.all([
+        OutageService.getStatistics(),
+        OutageService.getAllReports()
+      ]);
+      setStats(statsData);
+      // Get last 50 reports, sorted by newest first
+      setReports(reportsData.slice(0, 50).reverse());
     } catch (error) {
-      console.error('Error loading stats:', error);
+      console.error('Error loading data:', error);
     } finally {
       setLoading(false);
     }
@@ -92,9 +100,15 @@ export function HistoryPage() {
       {
         label: 'Günlük Bildirim Sayısı',
         data: timeSeriesData,
-        borderColor: 'rgb(37, 99, 235)',
-        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+        borderColor: '#06b6d4',
+        backgroundColor: 'rgba(6, 182, 212, 0.1)',
+        borderWidth: 2,
+        fill: true,
         tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: '#06b6d4',
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2,
       },
     ],
   };
@@ -111,17 +125,19 @@ export function HistoryPage() {
         label: 'Bildirim Sayısı',
         data: topProvinces.map(([, count]) => count),
         backgroundColor: [
-          'rgba(37, 99, 235, 0.8)',
-          'rgba(16, 185, 129, 0.8)',
-          'rgba(245, 158, 11, 0.8)',
-          'rgba(239, 68, 68, 0.8)',
-          'rgba(139, 92, 246, 0.8)',
-          'rgba(236, 72, 153, 0.8)',
-          'rgba(14, 165, 233, 0.8)',
-          'rgba(34, 197, 94, 0.8)',
-          'rgba(249, 115, 22, 0.8)',
-          'rgba(168, 85, 247, 0.8)',
+          '#06b6d4',
+          '#0891b2',
+          '#0e7490',
+          '#14b8a6',
+          '#10b981',
+          '#059669',
+          '#22d3ee',
+          '#67e8f9',
+          '#a5f3fc',
+          '#cffafe',
         ],
+        borderRadius: 6,
+        borderSkipped: false,
       },
     ],
   };
@@ -134,15 +150,17 @@ export function HistoryPage() {
       {
         data: ispEntries.map(([, count]) => count),
         backgroundColor: [
-          'rgba(37, 99, 235, 0.8)',
-          'rgba(16, 185, 129, 0.8)',
-          'rgba(245, 158, 11, 0.8)',
-          'rgba(239, 68, 68, 0.8)',
-          'rgba(139, 92, 246, 0.8)',
-          'rgba(236, 72, 153, 0.8)',
-          'rgba(14, 165, 233, 0.8)',
-          'rgba(34, 197, 94, 0.8)',
+          '#06b6d4',
+          '#0891b2',
+          '#0e7490',
+          '#14b8a6',
+          '#10b981',
+          '#22d3ee',
+          '#67e8f9',
+          '#a5f3fc',
         ],
+        borderWidth: 2,
+        borderColor: '#ffffff',
       },
     ],
   };
@@ -153,6 +171,51 @@ export function HistoryPage() {
     plugins: {
       legend: {
         position: 'top' as const,
+        labels: {
+          usePointStyle: true,
+          padding: 15,
+          font: {
+            size: 12,
+            weight: '500' as const,
+          },
+        },
+      },
+      tooltip: {
+        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+        padding: 12,
+        titleFont: {
+          size: 14,
+          weight: '600' as const,
+        },
+        bodyFont: {
+          size: 13,
+        },
+        borderColor: '#06b6d4',
+        borderWidth: 1,
+        cornerRadius: 8,
+      },
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        grid: {
+          color: 'rgba(226, 232, 240, 0.5)',
+        },
+        ticks: {
+          font: {
+            size: 11,
+          },
+        },
+      },
+      x: {
+        grid: {
+          display: false,
+        },
+        ticks: {
+          font: {
+            size: 11,
+          },
+        },
       },
     },
   };
@@ -171,48 +234,106 @@ export function HistoryPage() {
           </div>
         </div>
 
-        <div className="stats-overview">
-          <div className="stat-card">
-            <div className="stat-icon">📊</div>
-            <div className="stat-value">{stats.total.toLocaleString('tr-TR')}</div>
-            <div className="stat-label">Toplam Bildirim</div>
+        <div className="stats-summary">
+          <div className="stat-item">
+            <span className="stat-label">Toplam</span>
+            <span className="stat-value">{stats.total}</span>
           </div>
-          <div className="stat-card">
-            <div className="stat-icon">⏰</div>
-            <div className="stat-value">{stats.last24Hours.toLocaleString('tr-TR')}</div>
-            <div className="stat-label">Son 24 Saat</div>
+          <div className="stat-item">
+            <span className="stat-label">24 Saat</span>
+            <span className="stat-value">{stats.last24Hours}</span>
           </div>
-          <div className="stat-card">
-            <div className="stat-icon">📅</div>
-            <div className="stat-value">{stats.last7Days.toLocaleString('tr-TR')}</div>
-            <div className="stat-label">Son 7 Gün</div>
+          <div className="stat-item">
+            <span className="stat-label">7 Gün</span>
+            <span className="stat-value">{stats.last7Days}</span>
           </div>
-          <div className="stat-card">
-            <div className="stat-icon">📈</div>
-            <div className="stat-value">{stats.last30Days.toLocaleString('tr-TR')}</div>
-            <div className="stat-label">Son 30 Gün</div>
+          <div className="stat-item">
+            <span className="stat-label">30 Gün</span>
+            <span className="stat-value">{stats.last30Days}</span>
           </div>
         </div>
 
+        {reports.length > 0 && (
+          <div className="reports-table-section">
+            <h2 className="section-subtitle">Son Bildirimler</h2>
+            <div className="reports-table-container">
+              <table className="reports-table">
+                <thead>
+                  <tr>
+                    <th>Tarih</th>
+                    <th>ISP</th>
+                    <th>İl</th>
+                    <th>İlçe</th>
+                    <th>Durum</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reports.map((report) => (
+                    <tr key={report.id || report.timestamp}>
+                      <td>
+                        {new Date(report.timestamp).toLocaleString('tr-TR', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </td>
+                      <td>{report.isp}</td>
+                      <td>{report.province}</td>
+                      <td>{report.district}</td>
+                      <td>
+                        <span className={`status-badge ${report.synced ? 'synced' : 'pending'}`}>
+                          {report.synced ? 'Senkronize' : 'Beklemede'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         <div className="charts-grid">
-          <div className="chart-card">
+          <div className="chart-card chart-card-large">
             <h2 className="chart-title">Son 7 Gün Trendi</h2>
             <div className="chart-container">
               <Line data={timeSeriesChartData} options={chartOptions} />
             </div>
           </div>
 
-          <div className="chart-card">
-            <h2 className="chart-title">En Çok Bildirim Yapılan İller</h2>
+          <div className="chart-card chart-card-radar">
+            <h2 className="chart-title">İl Bazlı Analiz</h2>
             <div className="chart-container">
-              <Bar data={provincesChartData} options={chartOptions} />
+              <Radar data={{
+                labels: topProvinces.slice(0, 6).map(([name]) => name),
+                datasets: [{
+                  label: 'Bildirim Yoğunluğu',
+                  data: topProvinces.slice(0, 6).map(([, count]) => count),
+                  backgroundColor: 'rgba(6, 182, 212, 0.2)',
+                  borderColor: '#06b6d4',
+                  borderWidth: 2,
+                  pointBackgroundColor: '#06b6d4',
+                  pointBorderColor: '#ffffff',
+                  pointBorderWidth: 2,
+                  pointRadius: 4,
+                }]
+              }} options={chartOptions} />
             </div>
           </div>
 
-          <div className="chart-card">
+          <div className="chart-card chart-card-polar">
             <h2 className="chart-title">ISS Dağılımı</h2>
             <div className="chart-container">
-              <Doughnut data={ispChartData} options={chartOptions} />
+              <PolarArea data={ispChartData} options={chartOptions} />
+            </div>
+          </div>
+
+          <div className="chart-card chart-card-bar">
+            <h2 className="chart-title">En Çok Bildirim Yapılan İller</h2>
+            <div className="chart-container">
+              <Bar data={provincesChartData} options={chartOptions} />
             </div>
           </div>
         </div>

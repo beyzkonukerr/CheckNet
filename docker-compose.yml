@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - checknet-network
+
+  # Optional: Backend API service (when implemented)
+  # api:
+  #   build:
+  #     context: ./backend
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     - DATABASE_URL=postgresql://user:pass@db:5432/checknet
+  #   depends_on:
+  #     - db
+  #   networks:
+  #     - checknet-network
+
+  # Optional: Database (when backend is added)
+  # db:
+  #   image: postgres:15-alpine
+  #   environment:
+  #     - POSTGRES_DB=checknet
+  #     - POSTGRES_USER=user
+  #     - POSTGRES_PASSWORD=pass
+  #   volumes:
+  #     - postgres-data:/var/lib/postgresql/data
+  #   networks:
+  #     - checknet-network
+
+networks:
+  checknet-network:
+    driver: bridge
+
+# volumes:
+#   postgres-data:
+

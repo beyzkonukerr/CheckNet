@@ -87,7 +87,7 @@ export function ISPComparisonPage() {
     ],
   };
 
-  const totalReports = Object.values(stats.byISP).reduce((sum, count) => sum + count, 0);
+    const totalReports = Object.values(stats.byISP).reduce((sum, count) => sum + count, 0);
 
   const chartOptions = {
     responsive: true,
@@ -131,7 +131,20 @@ export function ISPComparisonPage() {
         <div className="comparison-chart-card">
           <h2 className="chart-title">ISS Bazlı Bildirim Dağılımı</h2>
           <div className="chart-container-large">
-            <Bar data={comparisonChartData} options={chartOptions} />
+            <Bar 
+              data={comparisonChartData} 
+              options={{
+                ...chartOptions,
+                indexAxis: 'y' as const,
+                plugins: {
+                  ...chartOptions.plugins,
+                  legend: {
+                    display: true,
+                    position: 'top' as const,
+                  },
+                },
+              }} 
+            />
           </div>
         </div>
 

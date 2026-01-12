@@ -2,16 +2,41 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { OutageService } from '../services/outageService';
 import { OutageStats } from '../types';
+import { DiagnosisCard } from '../components/diagnosis/DiagnosisCard';
+import { TrustScoreDashboard } from '../components/trust/TrustScoreDashboard';
 import { NotificationPreferences } from '../components/notifications/NotificationPreferences';
 import './HomePage.css';
 
 export function HomePage() {
   const [stats, setStats] = useState<OutageStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [userLocation, setUserLocation] = useState<{
+    province?: string;
+    district?: string;
+    isp?: string;
+  }>({});
 
   useEffect(() => {
     loadStats();
+    loadUserLocation();
   }, []);
+
+  const loadUserLocation = async () => {
+    try {
+      // Try to get location from user's last report
+      const allReports = await OutageService.getAllReports();
+      if (allReports.length > 0) {
+        const lastReport = allReports.sort((a, b) => b.timestamp - a.timestamp)[0];
+        setUserLocation({
+          province: lastReport.province,
+          district: lastReport.district,
+          isp: lastReport.isp,
+        });
+      }
+    } catch (error) {
+      console.error('Failed to load user location:', error);
+    }
+  };
 
   const loadStats = async () => {
     try {
@@ -56,83 +81,55 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* EXTREME UPGRADE: Diagnosis Card */}
+      <section className="diagnosis-section">
+        <div className="container">
+          <DiagnosisCard
+            province={userLocation.province}
+            district={userLocation.district}
+            isp={userLocation.isp}
+          />
+        </div>
+      </section>
+
       {stats && (
         <section className="stats-preview">
           <div className="container">
-            <h2 className="section-title">Genel Bakış</h2>
-            <div className="stats-grid">
-              <div className="stat-card">
-                <div className="stat-icon">📊</div>
-                <div className="stat-value">{stats.total.toLocaleString('tr-TR')}</div>
-                <div className="stat-label">Toplam Bildirim</div>
+            <div className="overview-card">
+              <div className="overview-header">
+                <h2 className="overview-title">Genel Bakış</h2>
+                <p className="overview-subtitle">Platform istatistikleri</p>
               </div>
-              <div className="stat-card">
-                <div className="stat-icon">⏰</div>
-                <div className="stat-value">{stats.last24Hours.toLocaleString('tr-TR')}</div>
-                <div className="stat-label">Son 24 Saat</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-icon">📅</div>
-                <div className="stat-value">{stats.last7Days.toLocaleString('tr-TR')}</div>
-                <div className="stat-label">Son 7 Gün</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-icon">📈</div>
-                <div className="stat-value">{stats.last30Days.toLocaleString('tr-TR')}</div>
-                <div className="stat-label">Son 30 Gün</div>
+              <div className="overview-stats">
+                <div className="overview-stat-item">
+                  <span className="overview-stat-label">Toplam Bildirim</span>
+                  <span className="overview-stat-value">{stats.total.toLocaleString('tr-TR')}</span>
+                </div>
+                <div className="overview-divider"></div>
+                <div className="overview-stat-item">
+                  <span className="overview-stat-label">Son 24 Saat</span>
+                  <span className="overview-stat-value">{stats.last24Hours.toLocaleString('tr-TR')}</span>
+                </div>
+                <div className="overview-divider"></div>
+                <div className="overview-stat-item">
+                  <span className="overview-stat-label">Son 7 Gün</span>
+                  <span className="overview-stat-value">{stats.last7Days.toLocaleString('tr-TR')}</span>
+                </div>
+                <div className="overview-divider"></div>
+                <div className="overview-stat-item">
+                  <span className="overview-stat-label">Son 30 Gün</span>
+                  <span className="overview-stat-value">{stats.last30Days.toLocaleString('tr-TR')}</span>
+                </div>
               </div>
             </div>
           </div>
         </section>
       )}
 
-      <section className="features-section">
+      {/* EXTREME UPGRADE: Trust Score Dashboard */}
+      <section className="trust-section">
         <div className="container">
-          <h2 className="section-title text-center">Özellikler</h2>
-          <div className="features-grid">
-            <div className="feature-card">
-              <div className="feature-icon">🌐</div>
-              <h3 className="feature-title">Offline Çalışma</h3>
-              <p className="feature-description">
-                İnternet bağlantısı olmasa bile uygulama çalışır ve verilerinizi kaydeder.
-              </p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon">📍</div>
-              <h3 className="feature-title">Otomatik IP Algılama</h3>
-              <p className="feature-description">
-                IP adresiniz otomatik olarak algılanır, manuel giriş gerekmez.
-              </p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon">🗺️</div>
-              <h3 className="feature-title">İnteraktif Harita</h3>
-              <p className="feature-description">
-                Türkiye haritası üzerinde kesintileri görselleştirin.
-              </p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon">📊</div>
-              <h3 className="feature-title">Detaylı İstatistikler</h3>
-              <p className="feature-description">
-                İl, ilçe ve ISS bazlı detaylı analizler ve grafikler.
-              </p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon">⚡</div>
-              <h3 className="feature-title">Gerçek Zamanlı Senkronizasyon</h3>
-              <p className="feature-description">
-                İnternet bağlantısı geldiğinde veriler otomatik olarak senkronize edilir.
-              </p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon">🔒</div>
-              <h3 className="feature-title">Güvenli Veri Saklama</h3>
-              <p className="feature-description">
-                Tüm verileriniz tarayıcınızda güvenli bir şekilde saklanır.
-              </p>
-            </div>
-          </div>
+          <TrustScoreDashboard province={userLocation.province} />
         </div>
       </section>
 

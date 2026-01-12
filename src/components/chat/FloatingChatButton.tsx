@@ -17,11 +17,12 @@ export function FloatingChatButton({ onClick }: FloatingChatButtonProps) {
         aria-label="Chatbot'u aç"
       >
         <div className="chat-bubble-avatar">
-          <RobotAvatar size={40} animated={true} />
+          <RobotAvatar size={52} animated={true} />
         </div>
         <div className="chat-bubble-badge">💬</div>
       </button>
     </div>
   );
 }
+
 

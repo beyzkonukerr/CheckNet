@@ -1,0 +1,13 @@
+# robots.txt for CheckNet
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+
+# Sitemap
+Sitemap: https://checknet.app/sitemap.xml
+
+# Crawl-delay
+Crawl-delay: 1
+

@@ -2,14 +2,58 @@
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Türkiye genelinde internet kesintilerini analiz eden profesyonel platform" />
+    
+    <!-- Primary Meta Tags -->
+    <title>CheckNet - İnternet Kesinti Analiz Platformu</title>
+    <meta name="title" content="CheckNet - İnternet Kesinti Analiz Platformu" />
+    <meta name="description" content="Türkiye genelinde internet kesintilerini analiz eden, kullanıcı bildirimleriyle bölgesel mi kişisel mi olduğunu istatistiksel olarak gösteren profesyonel platform" />
+    <meta name="keywords" content="internet kesintisi, kesinti bildirimi, hız testi, ISS karşılaştırma, Türk Telekom, Vodafone, Turkcell" />
+    <meta name="author" content="CheckNet" />
+    <meta name="robots" content="index, follow" />
+    <meta name="language" content="Turkish" />
+    <meta name="revisit-after" content="7 days" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://checknet.app/" />
+    <meta property="og:title" content="CheckNet - İnternet Kesinti Analiz Platformu" />
+    <meta property="og:description" content="Türkiye genelinde internet kesintilerini analiz eden profesyonel platform" />
+    <meta property="og:image" content="https://checknet.app/og-image.png" />
+    <meta property="og:site_name" content="CheckNet" />
+    <meta property="og:locale" content="tr_TR" />
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://checknet.app/" />
+    <meta name="twitter:title" content="CheckNet - İnternet Kesinti Analiz Platformu" />
+    <meta name="twitter:description" content="Türkiye genelinde internet kesintilerini analiz eden profesyonel platform" />
+    <meta name="twitter:image" content="https://checknet.app/og-image.png" />
+    
+    <!-- PWA -->
     <meta name="theme-color" content="#2563eb" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="CheckNet" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    
+    <!-- Security Headers -->
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
+    <meta http-equiv="X-XSS-Protection" content="1; mode=block" />
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+    
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://api.ipify.org" />
+    <link rel="dns-prefetch" href="https://api.ipify.org" />
+    
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <title>CheckNet - İnternet Kesinti Analiz</title>
   </head>
   <body>
     <div id="root"></div>

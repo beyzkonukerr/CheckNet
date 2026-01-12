@@ -134,6 +134,7 @@ export class NotificationService {
 
   /**
    * Show favorite service issue notification
+   * @deprecated Use showNotification directly with better formatting
    */
   static async notifyFavoriteServiceIssue(
     favoriteISPs: string,
@@ -143,6 +144,7 @@ export class NotificationService {
       body: `${favoriteISPs} - ${details}`,
       tag: 'favorite-service-issue',
       requireInteraction: true,
+      icon: '/icon-192x192.png',
     });
   }
 

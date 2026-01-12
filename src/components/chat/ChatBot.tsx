@@ -29,6 +29,7 @@ export function ChatBot({ isOpen, onClose }: ChatBotProps) {
       };
       setMessages([welcomeMessage]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, context.page]);
 
   useEffect(() => {
@@ -108,7 +109,7 @@ export function ChatBot({ isOpen, onClose }: ChatBotProps) {
       <div className="chatbot-header">
         <div className="chatbot-header-content">
           <div className="chatbot-avatar-container">
-            <RobotAvatar size={40} animated={true} />
+            <RobotAvatar size={56} animated={true} />
             <div className="chatbot-speech-bubble">💬</div>
           </div>
           <div className="chatbot-header-text">
@@ -129,7 +130,7 @@ export function ChatBot({ isOpen, onClose }: ChatBotProps) {
           >
             {message.sender === 'assistant' && (
               <div className="message-avatar">
-                <RobotAvatar size={32} animated={true} />
+                <RobotAvatar size={44} animated={true} />
               </div>
             )}
             <div className="message-content">
@@ -147,7 +148,7 @@ export function ChatBot({ isOpen, onClose }: ChatBotProps) {
         {isTyping && (
           <div className="chatbot-message assistant-message">
             <div className="message-avatar">
-              <RobotAvatar size={32} animated={true} />
+              <RobotAvatar size={44} animated={true} />
             </div>
             <div className="typing-indicator">
               <span></span>
@@ -200,4 +201,5 @@ export function ChatBot({ isOpen, onClose }: ChatBotProps) {
     </div>
   );
 }
+
 

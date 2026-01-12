@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { FloatingReportButton } from './components/layout/FloatingReportButton';
 import { FloatingChatButton } from './components/chat/FloatingChatButton';
 import { ChatBot } from './components/chat/ChatBot';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { HomePage } from './pages/HomePage';
 import { SpeedTestPage } from './pages/SpeedTestPage';
 import { OutageMapPage } from './pages/OutageMapPage';
@@ -16,37 +18,68 @@ import { useChatBot } from './hooks/useChatBot';
 import { OutageService } from './services/outageService';
 import { NotificationService } from './services/notificationService';
 import { NotificationPreferencesService } from './services/notificationPreferencesService';
+import { PassiveDetectionService } from './services/passiveDetectionService';
+import { CrisisDetectionService } from './services/crisisDetectionService';
+import { ETAEstimationService } from './services/etaEstimationService';
+import { TrustScoreService } from './services/trustScoreService';
+import { PrivacyService } from './services/privacyService';
+import { CrisisAlertBanner } from './components/crisis/CrisisAlertBanner';
 import { registerServiceWorker } from './utils/registerSW';
+import { initSentry } from './utils/sentry';
+import { analytics } from './utils/analytics';
+import { logger } from './utils/logger';
 import './App.css';
+import './styles/dark-engineering-theme.css';
 
 // Inner component that uses hooks that require Router context
 function AppInner() {
+  const location = useLocation();
   const { isOpen, openModal, closeModal } = useReportModal();
   const { isOpen: isChatOpen, closeChat, toggleChat } = useChatBot();
 
+  // Track page views
+  useEffect(() => {
+    analytics.trackPageView(location.pathname);
+  }, [location.pathname]);
+
   return (
-    <div className="app">
-      <Navbar />
-      <main className="main-content">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/speed-test" element={<SpeedTestPage />} />
-          <Route path="/map" element={<OutageMapPage />} />
-          <Route path="/isp-comparison" element={<ISPComparisonPage />} />
-          <Route path="/history" element={<HistoryPage />} />
-        </Routes>
-      </main>
-      <Footer />
-      <FloatingReportButton onClick={openModal} />
-      <FloatingChatButton onClick={toggleChat} />
-      <ChatBot isOpen={isChatOpen} onClose={closeChat} />
-      <ReportModal isOpen={isOpen} onClose={closeModal} />
-    </div>
+    <ErrorBoundary>
+      <div className="app">
+        <CrisisAlertBanner />
+        <Navbar />
+        <main className="main-content">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/speed-test" element={<SpeedTestPage />} />
+            <Route path="/map" element={<OutageMapPage />} />
+            <Route path="/isp-comparison" element={<ISPComparisonPage />} />
+            <Route path="/history" element={<HistoryPage />} />
+          </Routes>
+        </main>
+        <Footer />
+        <FloatingReportButton onClick={openModal} />
+        <FloatingChatButton onClick={toggleChat} />
+        <ChatBot isOpen={isChatOpen} onClose={closeChat} />
+        <ReportModal isOpen={isOpen} onClose={closeModal} />
+      </div>
+    </ErrorBoundary>
   );
 }
 
 function App() {
   useEffect(() => {
+    // Initialize error tracking (Sentry)
+    initSentry();
+
+    // Initialize analytics
+    analytics.trackPageView(window.location.pathname);
+
+    // Log app initialization
+    logger.info('CheckNet application initialized', {
+      environment: import.meta.env.MODE,
+      version: import.meta.env.VITE_APP_VERSION || '1.0.0',
+    });
+
     // Register Service Worker
     registerServiceWorker();
 
@@ -55,48 +88,155 @@ function App() {
       OutageService.syncReports();
     }
 
-    // Start periodic checks for favorite service outages
+    // ========== EXTREME UPGRADE SERVICES INITIALIZATION ==========
+    
+    // Start periodic checks for favorite service outages (only if enabled)
+    const initNotificationSystem = async () => {
+      try {
+        const preferences = await NotificationPreferencesService.loadPreferences();
+        if (preferences?.enabled && 
+            preferences.favoriteISPs.length > 0 && 
+            preferences.serviceTypes.length > 0) {
+          NotificationPreferencesService.startPeriodicChecks(30);
+          logger.info('Notification system started - preferences enabled');
+        } else {
+          logger.info('Notification system not started - preferences disabled or incomplete');
+        }
+      } catch (error) {
+        logger.warn('Failed to initialize notification system', { error });
+      }
+    };
+    
+    initNotificationSystem();
+    
+    // Also listen for preference changes to start/stop the system
+    const handleStorageChange = async () => {
+      try {
+        const preferences = await NotificationPreferencesService.loadPreferences();
+        if (preferences?.enabled && 
+            preferences.favoriteISPs.length > 0 && 
+            preferences.serviceTypes.length > 0) {
+          // Restart periodic checks if preferences are enabled
+          NotificationPreferencesService.startPeriodicChecks(30);
+        }
+      } catch (error) {
+        logger.warn('Failed to handle preference change', { error });
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+
+    // EXTREME UPGRADE: Start Passive Detection Monitoring
     try {
-      const cleanup = NotificationPreferencesService.startPeriodicChecks(30);
-
-      // Listen for online event to sync
-      const handleOnline = async () => {
-        console.log('Connection restored, syncing reports...');
-        OutageService.syncReports();
-        
-        // Show notification
-        try {
-          await NotificationService.notifyNetworkStatusChange(true);
-        } catch (error) {
-          console.warn('Notification error:', error);
-        }
-      };
-
-      const handleOffline = async () => {
-        try {
-          await NotificationService.notifyNetworkStatusChange(false);
-        } catch (error) {
-          console.warn('Notification error:', error);
-        }
-      };
-
-      window.addEventListener('online', handleOnline);
-      window.addEventListener('offline', handleOffline);
-
-      return () => {
-        window.removeEventListener('online', handleOnline);
-        window.removeEventListener('offline', handleOffline);
-        cleanup();
-      };
+      PassiveDetectionService.startMonitoring();
+      logger.info('Passive detection monitoring started');
     } catch (error) {
-      console.error('Error initializing services:', error);
+      logger.warn('Failed to start passive detection', { error });
     }
+
+    // EXTREME UPGRADE: Start Crisis Detection Monitoring
+    try {
+      CrisisDetectionService.startMonitoring();
+      logger.info('Crisis detection monitoring started');
+    } catch (error) {
+      logger.warn('Failed to start crisis detection', { error });
+    }
+
+    // EXTREME UPGRADE: Start ETA Monitoring
+    try {
+      ETAEstimationService.startETAMonitoring();
+      logger.info('ETA monitoring started');
+    } catch (error) {
+      logger.warn('Failed to start ETA monitoring', { error });
+    }
+
+    // EXTREME UPGRADE: Refresh Trust Scores periodically (every 6 hours)
+    try {
+      TrustScoreService.refreshAllTrustScores();
+      setInterval(() => {
+        TrustScoreService.refreshAllTrustScores();
+      }, 6 * 60 * 60 * 1000);
+      logger.info('Trust score refresh scheduled');
+    } catch (error) {
+      logger.warn('Failed to refresh trust scores', { error });
+    }
+
+    // EXTREME UPGRADE: Cleanup expired data (KVKK compliance, daily)
+    try {
+      PrivacyService.cleanupExpiredData();
+      setInterval(() => {
+        PrivacyService.cleanupExpiredData();
+      }, 24 * 60 * 60 * 1000);
+      logger.info('Privacy data cleanup scheduled');
+    } catch (error) {
+      logger.warn('Failed to schedule privacy cleanup', { error });
+    }
+
+    // Listen for online event to sync
+    const handleOnline = async () => {
+      logger.info('Connection restored, syncing and checking for outages...');
+      
+      // 1. Unsynced reports'ları backend'e gönder
+      await OutageService.syncReports();
+      
+      // 2. Backend'den yeni kesintileri çek ve favori ISS kontrolü yap
+      // Bu otomatik olarak notification gönderecek (yeni kesinti varsa)
+      await NotificationPreferencesService.checkAndNotify();
+      
+      // 3. Network status bildirimi göster
+      try {
+        await NotificationService.notifyNetworkStatusChange(true);
+      } catch (error) {
+        logger.warn('Notification error:', {
+          error: error instanceof Error ? error.message : String(error)
+        });
+      }
+
+      // EXTREME UPGRADE: Sync passive detections
+      try {
+        const unsyncedDetections = await PassiveDetectionService.getUnsyncedDetections();
+        // In production, sync to backend
+        logger.info(`Found ${unsyncedDetections.length} unsynced passive detections`);
+      } catch (error) {
+        logger.warn('Failed to sync passive detections', { error });
+      }
+
+      // EXTREME UPGRADE: Check for new crisis
+      try {
+        await CrisisDetectionService.checkForCrisis();
+      } catch (error) {
+        logger.warn('Failed to check for crisis', { error });
+      }
+    };
+
+    const handleOffline = async () => {
+      try {
+        await NotificationService.notifyNetworkStatusChange(false);
+      } catch (error) {
+        console.warn('Notification error:', error);
+      }
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('storage', handleStorageChange);
+      
+      // Cleanup EXTREME UPGRADE services
+      PassiveDetectionService.stopMonitoring();
+      CrisisDetectionService.stopMonitoring();
+    };
   }, []);
 
   return (
-    <Router>
-      <AppInner />
-    </Router>
+    <HelmetProvider>
+      <Router>
+        <AppInner />
+      </Router>
+    </HelmetProvider>
   );
 }
 

@@ -4,6 +4,10 @@ import { RateLimitService } from '../../services/rateLimitService';
 import { OutageService } from '../../services/outageService';
 import { provinces, isps } from '../../data/provinces';
 import { ISP } from '../../types';
+import { outageReportSchema, validateForm, getFormattedErrors } from '../../utils/validation';
+import { logger } from '../../utils/logger';
+import { analytics } from '../../utils/analytics';
+import { addSentryBreadcrumb } from '../../utils/sentry';
 import './ReportModal.css';
 
 interface ReportModalProps {
@@ -38,6 +42,7 @@ export function ReportModal({ isOpen, onClose }: ReportModalProps) {
       setIPAddress(null);
       setRateLimitTime(null);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   const loadIPAddress = async () => {
@@ -70,6 +75,9 @@ export function ReportModal({ isOpen, onClose }: ReportModalProps) {
     setSuccess(false);
     setLoading(true);
 
+    // Add breadcrumb
+    addSentryBreadcrumb('Outage report submission started', 'user-action');
+
     try {
       // Get IP address
       let ip = ipAddress;
@@ -89,26 +97,67 @@ export function ReportModal({ isOpen, onClose }: ReportModalProps) {
         throw new Error(`Çok sık bildirim gönderiyorsunuz. Lütfen ${minutes} dakika sonra tekrar deneyin.`);
       }
 
-      // Validate form
-      if (!province || !district) {
-        throw new Error('Lütfen tüm alanları doldurun.');
+      // Ensure ipAddress is defined
+      if (!ip) {
+        throw new Error('IP adresi alınamadı.');
       }
 
-      // Save report
-      await OutageService.saveReport({
-        ipAddress: ip,
+      // Prepare report data
+      const reportDataInput = {
         isp,
         province,
         district,
-        timestamp: Date.now()
-      });
+        ipAddress: ip,
+        timestamp: Date.now(),
+      };
+
+      // Validate form with Zod
+      const validationResult = validateForm(outageReportSchema, reportDataInput);
+      
+      if (!validationResult.success && validationResult.errors) {
+        const errors = getFormattedErrors(validationResult.errors);
+        const firstError = Object.values(errors)[0];
+        throw new Error(firstError || 'Lütfen tüm alanları doğru şekilde doldurun.');
+      }
+
+      if (!validationResult.data) {
+        throw new Error('Form doğrulama hatası.');
+      }
+
+      // Save report - ipAddress is now guaranteed to be string from validation
+      // Add synced field for OutageService
+      const reportToSave = {
+        ...validationResult.data,
+        synced: false,
+      };
+      await OutageService.saveReport(reportToSave);
 
       // Record rate limit
       await RateLimitService.recordReport(ip);
 
+      // Track analytics
+      analytics.trackEvent({
+        action: 'outage_report_submitted',
+        category: 'user-action',
+        label: isp,
+        value: 1,
+      });
+
+      // Log success
+      logger.info('Outage report submitted', {
+        isp,
+        province,
+        district,
+        ip: ip.substring(0, 7) + '***', // Mask IP for privacy
+      });
+
+      addSentryBreadcrumb('Outage report submitted successfully', 'user-action', 'info');
+
       // Try to sync if online
       if (navigator.onLine) {
-        OutageService.syncReports();
+        OutageService.syncReports().catch((err) => {
+          logger.warn('Failed to sync report', err);
+        });
       }
 
       setSuccess(true);
@@ -118,7 +167,22 @@ export function ReportModal({ isOpen, onClose }: ReportModalProps) {
         onClose();
       }, 2000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Bir hata oluştu.');
+      const errorMessage = err instanceof Error ? err.message : 'Bir hata oluştu.';
+      setError(errorMessage);
+      
+      // Log error
+      logger.error('Failed to submit outage report', err instanceof Error ? err : new Error(errorMessage), {
+        isp,
+        province,
+        district,
+      });
+
+      // Track error
+      analytics.trackError(err instanceof Error ? err : new Error(errorMessage), {
+        action: 'outage_report_submission_failed',
+      });
+
+      addSentryBreadcrumb('Outage report submission failed', 'user-action', 'error');
     } finally {
       setLoading(false);
     }

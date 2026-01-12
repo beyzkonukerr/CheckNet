@@ -191,8 +191,8 @@ export class SpeedTestService {
     const startTime = performance.now();
     let totalDownloadedBytes = 0;
     let lastUpdateTime = startTime;
-    const MIN_TEST_DURATION = 5000; // Minimum 5 seconds (reduced for faster tests)
-    const MIN_TEST_SIZE = 5 * 1024 * 1024; // Minimum 5MB (reduced for faster tests)
+    const MIN_TEST_DURATION = 10000; // Minimum 10 seconds for accurate measurement
+    const MIN_TEST_SIZE = 25 * 1024 * 1024; // Minimum 25MB for accurate measurement
     const speeds: number[] = []; // Store speeds for averaging
     let lastBytes = 0;
     let lastTime = startTime;
@@ -245,6 +245,7 @@ export class SpeedTestService {
         let downloadedBytes = 0;
 
         // Download and measure speed - REAL measurement
+        // eslint-disable-next-line no-constant-condition
         while (true) {
           const { done, value } = await reader.read();
           
@@ -259,18 +260,19 @@ export class SpeedTestService {
             
             // Update progress every 300ms for smooth updates
             if (currentTime - lastUpdateTime > 300) {
-              // REAL instantaneous speed calculation
+              // REAL instantaneous speed calculation - use 1 second intervals for accuracy
               const timeDelta = (currentTime - lastTime) / 1000;
               const bytesDelta = totalDownloadedBytes - lastBytes;
               
-              if (timeDelta > 0.3 && bytesDelta > 0) {
-                // REAL speed = (bytes * 8 bits) / (time in seconds * 1,000,000)
+              if (timeDelta >= 1.0 && bytesDelta > 0) {
+                // REAL speed = (bytes * 8 bits) / (time in seconds * 1,000,000) = Mbps
                 const instantSpeed = (bytesDelta * 8) / (timeDelta * 1000000);
                 
-                // Store speeds after 2 seconds (avoid initial burst)
-                if (elapsedSeconds > 2 && instantSpeed > 0 && instantSpeed < 10000) {
+                // Store speeds after 3 seconds (avoid initial TCP slow start)
+                if (elapsedSeconds > 3 && instantSpeed > 0 && instantSpeed < 10000) {
                   speeds.push(instantSpeed);
-                  if (speeds.length > 25) {
+                  // Keep last 30 measurements for better average
+                  if (speeds.length > 30) {
                     speeds.shift();
                   }
                 }
@@ -279,7 +281,7 @@ export class SpeedTestService {
                 lastTime = currentTime;
               }
               
-              // Calculate REAL average speed
+              // Calculate REAL average speed from total downloaded
               const avgSpeedMbps = elapsedSeconds > 0 
                 ? (totalDownloadedBytes * 8) / (elapsedSeconds * 1000000)
                 : 0;
@@ -289,17 +291,17 @@ export class SpeedTestService {
                 : Math.min((elapsedSeconds / 15) * 100, 95);
             
               if (onProgress && avgSpeedMbps > 0) {
-                onProgress(Math.min(progress, 100), avgSpeedMbps);
+                onProgress(Math.min(progress, 100), Math.round(avgSpeedMbps * 100) / 100);
               }
               lastUpdateTime = currentTime;
             }
 
             // Continue downloading until we have enough test data from API
-            // Need at least 10MB AND 10 seconds for accurate API measurement
+            // Need at least 25MB AND 10 seconds for accurate API measurement
             if (totalDownloadedBytes >= MIN_TEST_SIZE && elapsedSeconds >= MIN_TEST_DURATION / 1000) {
-              // Download a bit more for stability (at least 15MB or 12 seconds)
-              if (totalDownloadedBytes >= Math.max(MIN_TEST_SIZE * 1.5, 15 * 1024 * 1024) || 
-                  elapsedSeconds >= 12) {
+              // Download more for stability (at least 35MB or 15 seconds)
+              if (totalDownloadedBytes >= Math.max(MIN_TEST_SIZE * 1.4, 35 * 1024 * 1024) || 
+                  elapsedSeconds >= 15) {
                 break;
               }
             }
@@ -313,25 +315,38 @@ export class SpeedTestService {
         if (totalDownloadedBytes >= MIN_TEST_SIZE && totalTimeSeconds >= MIN_TEST_DURATION / 1000) {
           clearTimeout(timeoutId);
           
-          // Calculate REAL speed
+          // Calculate REAL overall average speed
           const overallAvgSpeed = (totalDownloadedBytes * 8) / (totalTimeSeconds * 1000000);
           
-          // Use stored speeds if we have enough
+          // Use stored speeds if we have enough measurements (use median for more accuracy)
           let finalSpeed = overallAvgSpeed;
-          if (speeds.length >= 5) {
+          if (speeds.length >= 10) {
+            // Sort and get median (more accurate than average for network speeds)
             const sortedSpeeds = [...speeds].sort((a, b) => a - b);
-            const median = sortedSpeeds[Math.floor(sortedSpeeds.length / 2)];
-            const filteredSpeeds = speeds.filter(s => 
-              s >= median * 0.5 && s <= median * 2 && s > 0
+            
+            // Remove outliers (bottom 10% and top 10%)
+            const removeOutliers = 10;
+            const trimmed = sortedSpeeds.slice(
+              Math.floor(sortedSpeeds.length * 0.1),
+              Math.ceil(sortedSpeeds.length * 0.9)
             );
             
-            if (filteredSpeeds.length >= 3) {
-              const avgInstant = filteredSpeeds.reduce((a, b) => a + b, 0) / filteredSpeeds.length;
-              finalSpeed = avgInstant * 0.7 + overallAvgSpeed * 0.3;
+            if (trimmed.length >= 5) {
+              // Use median of trimmed speeds (most stable)
+              const median = trimmed[Math.floor(trimmed.length / 2)];
+              const avgTrimmed = trimmed.reduce((a, b) => a + b, 0) / trimmed.length;
+              
+              // Weight: 60% median (stable), 30% average (overall), 10% overall avg (conservative)
+              finalSpeed = (median * 0.6) + (avgTrimmed * 0.3) + (overallAvgSpeed * 0.1);
             }
+          } else if (speeds.length >= 5) {
+            // With fewer measurements, use average
+            const avgInstant = speeds.reduce((a, b) => a + b, 0) / speeds.length;
+            finalSpeed = (avgInstant * 0.7) + (overallAvgSpeed * 0.3);
           }
           
-          return Math.max(0, finalSpeed);
+          // Round to 2 decimal places
+          return Math.max(0, Math.round(finalSpeed * 100) / 100);
         }
         
         clearTimeout(timeoutId);
@@ -357,12 +372,20 @@ export class SpeedTestService {
         
         // Use stored API speeds if available
         let finalSpeed = overallSpeed;
-        if (speeds.length >= 3) {
+        if (speeds.length >= 5) {
           const validSpeeds = speeds.filter(s => s > 0 && s < 10000);
-          if (validSpeeds.length > 0) {
+          if (validSpeeds.length >= 5) {
             const sorted = validSpeeds.sort((a, b) => a - b);
-            const median = sorted[Math.floor(sorted.length / 2)];
-            finalSpeed = median * 0.7 + overallSpeed * 0.3;
+            // Remove outliers
+            const trimmed = sorted.slice(
+              Math.floor(sorted.length * 0.1),
+              Math.ceil(sorted.length * 0.9)
+            );
+            if (trimmed.length > 0) {
+              const median = trimmed[Math.floor(trimmed.length / 2)];
+              const avgTrimmed = trimmed.reduce((a, b) => a + b, 0) / trimmed.length;
+              finalSpeed = (median * 0.6) + (avgTrimmed * 0.3) + (overallSpeed * 0.1);
+            }
           }
         }
         
@@ -381,8 +404,8 @@ export class SpeedTestService {
   static async measureUploadSpeed(
     onProgress?: (progress: number, speed: number) => void
   ): Promise<number> {
-    // Generate REAL test data for accurate measurement (10MB)
-    const testDataSize = 10 * 1024 * 1024; // 10 MB for REAL test
+    // Generate REAL test data for accurate measurement (25MB)
+    const testDataSize = 25 * 1024 * 1024; // 25 MB for REAL upload test
     const testData = new Uint8Array(testDataSize);
     
     // Fill with random data (more efficient generation)
@@ -397,7 +420,7 @@ export class SpeedTestService {
     const startTime = performance.now();
     let uploadedBytes = 0;
     let lastUpdateTime = startTime;
-    const MIN_TEST_DURATION = 10000; // Minimum 10 seconds for REAL upload test
+    const MIN_TEST_DURATION = 15000; // Minimum 15 seconds for accurate upload measurement
     let lastUploadBytes = 0;
     let lastUploadTime = startTime;
 
@@ -410,7 +433,7 @@ export class SpeedTestService {
         const result = await new Promise<number>((resolve, reject) => {
           const xhr = new XMLHttpRequest();
           const blob = new Blob([testData], { type: 'application/octet-stream' });
-          let uploadStartTime = performance.now();
+          const uploadStartTime = performance.now();
           const uploadSpeeds: number[] = []; // Store speeds for averaging
 
           xhr.upload.addEventListener('progress', (e) => {
@@ -419,19 +442,21 @@ export class SpeedTestService {
               const currentTime = performance.now();
               const uploadElapsedSeconds = (currentTime - uploadStartTime) / 1000;
               
-              // REAL speed calculation - only after meaningful time
-              if (uploadElapsedSeconds > 1) {
-                // REAL instantaneous speed (last chunk)
+              // REAL speed calculation - only after meaningful time (avoid TCP slow start)
+              if (uploadElapsedSeconds > 2) {
+                // REAL instantaneous speed - use 1 second intervals for accuracy
                 const timeDelta = (currentTime - lastUploadTime) / 1000;
                 const bytesDelta = uploadedBytes - lastUploadBytes;
                 
-                if (timeDelta > 0.5) {
+                if (timeDelta >= 1.0 && bytesDelta > 0) {
+                  // REAL speed = (bytes * 8 bits) / (time in seconds * 1,000,000) = Mbps
                   const instantSpeed = (bytesDelta * 8) / (timeDelta * 1000000);
                   
-                  // Store REAL speeds (only after 2 seconds)
-                  if (uploadElapsedSeconds > 2 && instantSpeed > 0) {
+                  // Store REAL speeds (only after 3 seconds to avoid initial burst)
+                  if (uploadElapsedSeconds > 3 && instantSpeed > 0 && instantSpeed < 10000) {
                     uploadSpeeds.push(instantSpeed);
-                    if (uploadSpeeds.length > 20) {
+                    // Keep last 30 measurements
+                    if (uploadSpeeds.length > 30) {
                       uploadSpeeds.shift();
                     }
                   }
@@ -440,27 +465,32 @@ export class SpeedTestService {
                   lastUploadTime = currentTime;
                 }
                 
-                // Calculate REAL average speed
+                // Calculate REAL average speed from total uploaded
                 let avgSpeed = (uploadedBytes * 8) / (uploadElapsedSeconds * 1000000);
                 
-                // Use stored speeds if we have enough
-                if (uploadSpeeds.length >= 5) {
+                // Use stored speeds if we have enough measurements
+                if (uploadSpeeds.length >= 10) {
                   const sorted = [...uploadSpeeds].sort((a, b) => a - b);
-                  const median = sorted[Math.floor(sorted.length / 2)];
-                  const filtered = uploadSpeeds.filter(s => 
-                    s >= median * 0.5 && s <= median * 2
+                  // Remove outliers (bottom 10% and top 10%)
+                  const trimmed = sorted.slice(
+                    Math.floor(sorted.length * 0.1),
+                    Math.ceil(sorted.length * 0.9)
                   );
-                  if (filtered.length > 0) {
-                    const sortedFiltered = filtered.sort((a, b) => a - b);
-                    const medianSpeed = sortedFiltered[Math.floor(sortedFiltered.length / 2)];
-                    avgSpeed = medianSpeed * 0.8 + avgSpeed * 0.2;
+                  if (trimmed.length >= 5) {
+                    const median = trimmed[Math.floor(trimmed.length / 2)];
+                    const avgTrimmed = trimmed.reduce((a, b) => a + b, 0) / trimmed.length;
+                    // Weight: 60% median (stable), 30% trimmed avg, 10% overall avg
+                    avgSpeed = (median * 0.6) + (avgTrimmed * 0.3) + (avgSpeed * 0.1);
                   }
+                } else if (uploadSpeeds.length >= 5) {
+                  const avgInstant = uploadSpeeds.reduce((a, b) => a + b, 0) / uploadSpeeds.length;
+                  avgSpeed = (avgInstant * 0.7) + (avgSpeed * 0.3);
                 }
                 
                 const progress = (e.loaded / e.total) * 100;
 
-                if (onProgress && currentTime - lastUpdateTime > 500) {
-                  onProgress(progress, avgSpeed);
+                if (onProgress && currentTime - lastUpdateTime > 500 && avgSpeed > 0) {
+                  onProgress(Math.min(progress, 100), Math.round(avgSpeed * 100) / 100);
                   lastUpdateTime = currentTime;
                 }
               }
@@ -476,28 +506,36 @@ export class SpeedTestService {
               const overallAvg = (testDataSize * 8) / (totalTimeSeconds * 1000000);
               let finalSpeed = overallAvg;
               
-              if (uploadSpeeds.length >= 10) {
-                // Use REAL median of stored speeds
+              // Only calculate if we have enough test duration
+              if (totalTimeSeconds >= MIN_TEST_DURATION / 1000 && uploadSpeeds.length >= 10) {
+                // Use REAL median of stored speeds (more accurate for network)
                 const sorted = [...uploadSpeeds].sort((a, b) => a - b);
-                const median = sorted[Math.floor(sorted.length / 2)];
-                const filtered = uploadSpeeds.filter(s => 
-                  s >= median * 0.5 && s <= median * 2
+                
+                // Remove outliers (bottom 10% and top 10%)
+                const trimmed = sorted.slice(
+                  Math.floor(sorted.length * 0.1),
+                  Math.ceil(sorted.length * 0.9)
                 );
                 
-                if (filtered.length >= 5) {
-                  const sortedFiltered = filtered.sort((a, b) => a - b);
-                  const medianSpeed = sortedFiltered[Math.floor(sortedFiltered.length / 2)];
-                  // REAL speed: 85% median + 15% overall
-                  finalSpeed = medianSpeed * 0.85 + overallAvg * 0.15;
+                if (trimmed.length >= 5) {
+                  const median = trimmed[Math.floor(trimmed.length / 2)];
+                  const avgTrimmed = trimmed.reduce((a, b) => a + b, 0) / trimmed.length;
+                  // Weight: 60% median (stable), 30% trimmed avg, 10% overall avg
+                  finalSpeed = (median * 0.6) + (avgTrimmed * 0.3) + (overallAvg * 0.1);
                 } else {
                   finalSpeed = overallAvg;
                 }
+              } else if (uploadSpeeds.length >= 5) {
+                // With fewer measurements, use average
+                const avgInstant = uploadSpeeds.reduce((a, b) => a + b, 0) / uploadSpeeds.length;
+                finalSpeed = (avgInstant * 0.7) + (overallAvg * 0.3);
               } else if (totalTimeSeconds < MIN_TEST_DURATION / 1000) {
                 // If test was too fast, apply conservative estimate
-                finalSpeed = overallAvg * 0.9;
+                finalSpeed = overallAvg * 0.85;
               }
               
-              resolve(Math.max(0, finalSpeed));
+              // Round to 2 decimal places
+              resolve(Math.max(0, Math.round(finalSpeed * 100) / 100));
             } else {
               reject(new Error(`Upload test failed: ${xhr.status}`));
             }
@@ -511,7 +549,7 @@ export class SpeedTestService {
             reject(new Error('Upload test failed: timeout'));
           });
 
-          xhr.timeout = 60000; // 60 second timeout for larger uploads
+          xhr.timeout = 90000; // 90 second timeout for larger uploads (25MB)
           xhr.open('POST', endpoint);
           xhr.setRequestHeader('Content-Type', 'application/octet-stream');
           xhr.send(blob);

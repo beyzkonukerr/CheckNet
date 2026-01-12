@@ -2,10 +2,14 @@ import { db } from '../db/database';
 import { OutageReport, OutageStats, MapMarker } from '../types';
 import { provinceCoordinates } from '../data/provinces';
 import { GamificationService } from './gamificationService';
+import { PrivacyService } from './privacyService';
+import { ETAEstimationService } from './etaEstimationService';
+import { DiagnosisService } from './diagnosisService';
 
 export class OutageService {
   /**
    * Save outage report to IndexedDB
+   * EXTREME UPGRADE: Also creates anonymized version for KVKK compliance
    */
   static async saveReport(report: Omit<OutageReport, 'id' | 'synced'>): Promise<number> {
     try {
@@ -14,6 +18,47 @@ export class OutageService {
         synced: false,
         syncAttempts: 0
       });
+      
+      // EXTREME UPGRADE: Create anonymized report for KVKK compliance
+      try {
+        const fullReport: OutageReport = {
+          ...report,
+          id: id as number,
+          synced: false,
+        };
+        await PrivacyService.anonymizeAndSaveReport(fullReport);
+      } catch (error) {
+        console.warn('Failed to create anonymized report:', error);
+        // Non-critical, continue
+      }
+
+      // EXTREME UPGRADE: Trigger ETA estimation
+      try {
+        if (id) {
+          const fullReport: OutageReport = {
+            ...report,
+            id: id as number,
+            synced: false,
+          };
+          await ETAEstimationService.estimateResolutionTime(id as number, fullReport);
+        }
+      } catch (error) {
+        console.warn('Failed to estimate ETA:', error);
+        // Non-critical, continue
+      }
+
+      // EXTREME UPGRADE: Trigger diagnosis update
+      try {
+        await DiagnosisService.quickDiagnosis(
+          report.province,
+          report.district,
+          report.isp,
+          report.ipAddress
+        );
+      } catch (error) {
+        console.warn('Failed to update diagnosis:', error);
+        // Non-critical, continue
+      }
       
       // Record in gamification system
       try {
