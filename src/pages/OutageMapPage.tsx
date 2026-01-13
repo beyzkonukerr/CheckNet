@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap, CircleMarker } from 're
 import { Icon, LatLngTuple } from 'leaflet';
 import { OutageService } from '../services/outageService';
 import { MapMarker } from '../types';
+import { SEO } from '../components/layout/SEO';
 import 'leaflet/dist/leaflet.css';
 import './OutageMapPage.css';
 
@@ -85,9 +86,14 @@ export function OutageMapPage() {
   }
 
   return (
-    <div className="page-container">
-      <div className="container">
-        <div className="map-header">
+    <>
+      <SEO 
+        title="Kesinti Haritası"
+        description="Türkiye genelinde internet kesintilerini interaktif harita üzerinde görüntüleyin. Bölgesel kesintileri analiz edin."
+      />
+      <div className="page-container">
+        <div className="container">
+          <div className="map-header">
           <h1 className="section-title">Kesinti Haritası</h1>
           <p className="map-description">
             Türkiye haritası üzerinde bildirilen kesintileri görüntüleyin. 
@@ -215,7 +221,8 @@ export function OutageMapPage() {
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

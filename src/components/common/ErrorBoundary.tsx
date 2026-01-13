@@ -87,6 +87,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 onClick={this.handleReset}
                 className="error-boundary-button"
                 type="button"
+                aria-label="Hata durumunu sıfırla ve tekrar dene"
               >
                 Tekrar Dene
               </button>
@@ -94,6 +95,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 onClick={() => window.location.reload()}
                 className="error-boundary-button error-boundary-button-primary"
                 type="button"
+                aria-label="Sayfayı tamamen yenile"
               >
                 Sayfayı Yenile
               </button>

@@ -5,6 +5,9 @@ import { OutageStats } from '../types';
 import { DiagnosisCard } from '../components/diagnosis/DiagnosisCard';
 import { TrustScoreDashboard } from '../components/trust/TrustScoreDashboard';
 import { NotificationPreferences } from '../components/notifications/NotificationPreferences';
+import { UserProfile } from '../components/gamification/UserProfile';
+import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { SEO } from '../components/layout/SEO';
 import './HomePage.css';
 
 export function HomePage() {
@@ -52,16 +55,19 @@ export function HomePage() {
   if (loading) {
     return (
       <div className="page-container">
-        <div className="loading">
-          <div className="spinner"></div>
-        </div>
+        <LoadingSpinner message="İstatistikler yükleniyor..." fullPage />
       </div>
     );
   }
 
   return (
-    <div className="page-container">
-      <section className="hero">
+    <>
+      <SEO 
+        title="Ana Sayfa"
+        description="Türkiye genelinde internet kesintilerini analiz eden, kullanıcı bildirimleriyle bölgesel mi kişisel mi olduğunu istatistiksel olarak gösteren profesyonel platform"
+      />
+      <div className="page-container">
+        <section className="hero">
         <div className="hero-content">
           <h1 className="hero-title">
             Türkiye İnternet Kesinti Analiz Platformu
@@ -133,7 +139,17 @@ export function HomePage() {
         </div>
       </section>
 
-      <NotificationPreferences />
-    </div>
+      {/* User Profile */}
+      <section className="profile-section">
+        <div className="container">
+          <UserProfile />
+        </div>
+      </section>
+
+      <div id="notification-preferences">
+        <NotificationPreferences />
+      </div>
+      </div>
+    </>
   );
 }

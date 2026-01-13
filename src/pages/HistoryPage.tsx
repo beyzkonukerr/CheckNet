@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Line, Bar, Doughnut, Radar, PolarArea } from 'react-chartjs-2';
+import { Line, Bar, Radar, PolarArea } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -14,7 +14,10 @@ import {
   Legend,
 } from 'chart.js';
 import { OutageService } from '../services/outageService';
+import { ExportService } from '../services/exportService';
 import { OutageStats } from '../types';
+import { SEO } from '../components/layout/SEO';
+import { useToastContext } from '../contexts/ToastContext';
 import './HistoryPage.css';
 
 ChartJS.register(
@@ -31,9 +34,16 @@ ChartJS.register(
 );
 
 export function HistoryPage() {
+  const toast = useToastContext();
   const [stats, setStats] = useState<OutageStats | null>(null);
   const [reports, setReports] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const [filters, setFilters] = useState({
+    isp: '',
+    province: '',
+    dateRange: 'all' as 'all' | '24h' | '7d' | '30d',
+  });
 
   useEffect(() => {
     loadData();
@@ -57,6 +67,22 @@ export function HistoryPage() {
       setLoading(false);
     }
   };
+
+  const filteredReports = reports.filter(report => {
+    if (filters.isp && report.isp !== filters.isp) return false;
+    if (filters.province && report.province !== filters.province) return false;
+    if (filters.dateRange !== 'all') {
+      const now = Date.now();
+      const reportTime = report.timestamp;
+      const ranges = {
+        '24h': 24 * 60 * 60 * 1000,
+        '7d': 7 * 24 * 60 * 60 * 1000,
+        '30d': 30 * 24 * 60 * 60 * 1000,
+      };
+      if (now - reportTime > ranges[filters.dateRange]) return false;
+    }
+    return true;
+  });
 
   if (loading) {
     return (
@@ -165,6 +191,31 @@ export function HistoryPage() {
     ],
   };
 
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const csvContent = await ExportService.exportOutagesToCSV();
+      const filename = `checknet-kesinti-raporlari-${new Date().toISOString().split('T')[0]}.csv`;
+      
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', filename);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      toast.success('Veriler başarıyla dışa aktarıldı.');
+    } catch (error) {
+      console.error('Export error:', error);
+      toast.error('Dışa aktarma sırasında bir hata oluştu.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
@@ -173,22 +224,22 @@ export function HistoryPage() {
         position: 'top' as const,
         labels: {
           usePointStyle: true,
-          padding: 15,
+          padding: 10,
           font: {
-            size: 12,
-            weight: '500' as const,
+            size: 10,
+            weight: 500 as const,
           },
         },
       },
       tooltip: {
         backgroundColor: 'rgba(15, 23, 42, 0.9)',
-        padding: 12,
+        padding: 10,
         titleFont: {
-          size: 14,
-          weight: '600' as const,
+          size: 12,
+          weight: 600 as const,
         },
         bodyFont: {
-          size: 13,
+          size: 11,
         },
         borderColor: '#06b6d4',
         borderWidth: 1,
@@ -203,7 +254,7 @@ export function HistoryPage() {
         },
         ticks: {
           font: {
-            size: 11,
+            size: 9,
           },
         },
       },
@@ -213,7 +264,7 @@ export function HistoryPage() {
         },
         ticks: {
           font: {
-            size: 11,
+            size: 9,
           },
         },
       },
@@ -221,9 +272,14 @@ export function HistoryPage() {
   };
 
   return (
-    <div className="page-container">
-      <div className="container">
-        <div className="history-header">
+    <>
+      <SEO 
+        title="Geçmiş"
+        description="Kesinti bildirimleriniz ve hız testi geçmişinizi görüntüleyin. Detaylı istatistikler ve grafikler."
+      />
+      <div className="page-container">
+        <div className="container">
+          <div className="history-header">
           <div className="history-header-content">
             <div>
               <h1 className="section-title">Geçmiş ve İstatistikler</h1>
@@ -255,7 +311,66 @@ export function HistoryPage() {
 
         {reports.length > 0 && (
           <div className="reports-table-section">
-            <h2 className="section-subtitle">Son Bildirimler</h2>
+            <div className="section-header-with-actions">
+              <h2 className="section-subtitle">Son Bildirimler</h2>
+              <button
+                className="btn-export"
+                onClick={handleExport}
+                disabled={exporting}
+                type="button"
+              >
+                {exporting ? '⏳ Dışa Aktarılıyor...' : '📥 CSV Dışa Aktar'}
+              </button>
+            </div>
+            
+            {/* Advanced Filters */}
+            <div className="reports-filters">
+              <select
+                className="filter-select"
+                value={filters.isp}
+                onChange={(e) => setFilters({ ...filters, isp: e.target.value })}
+              >
+                <option value="">Tüm ISS'ler</option>
+                <option value="Türk Telekom">Türk Telekom</option>
+                <option value="Vodafone">Vodafone</option>
+                <option value="Superonline">Superonline</option>
+                <option value="Turkcell Superbox">Turkcell Superbox</option>
+                <option value="D-Smart">D-Smart</option>
+                <option value="Uydunet">Uydunet</option>
+                <option value="Millenicom">Millenicom</option>
+                <option value="Diğer">Diğer</option>
+              </select>
+              <select
+                className="filter-select"
+                value={filters.province}
+                onChange={(e) => setFilters({ ...filters, province: e.target.value })}
+              >
+                <option value="">Tüm İller</option>
+                {Array.from(new Set(reports.map(r => r.province))).map(province => (
+                  <option key={province} value={province}>{province}</option>
+                ))}
+              </select>
+              <select
+                className="filter-select"
+                value={filters.dateRange}
+                onChange={(e) => setFilters({ ...filters, dateRange: e.target.value as any })}
+              >
+                <option value="all">Tüm Zamanlar</option>
+                <option value="24h">Son 24 Saat</option>
+                <option value="7d">Son 7 Gün</option>
+                <option value="30d">Son 30 Gün</option>
+              </select>
+              {(filters.isp || filters.province || filters.dateRange !== 'all') && (
+                <button
+                  className="btn-filter-clear"
+                  onClick={() => setFilters({ isp: '', province: '', dateRange: 'all' })}
+                  type="button"
+                >
+                  Filtreleri Temizle
+                </button>
+              )}
+            </div>
+            
             <div className="reports-table-container">
               <table className="reports-table">
                 <thead>
@@ -268,7 +383,7 @@ export function HistoryPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {reports.map((report) => (
+                  {filteredReports.map((report) => (
                     <tr key={report.id || report.timestamp}>
                       <td>
                         {new Date(report.timestamp).toLocaleString('tr-TR', {
@@ -338,7 +453,8 @@ export function HistoryPage() {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

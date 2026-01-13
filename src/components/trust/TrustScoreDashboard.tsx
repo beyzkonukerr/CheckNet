@@ -2,7 +2,7 @@
  * EXTREME UPGRADE: ISP Trust Score Dashboard Component
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { TrustScoreService } from '../../services/trustScoreService';
 import { ISPTrustScore, ISP } from '../../types';
 import './TrustScoreDashboard.css';
@@ -10,21 +10,24 @@ import './TrustScoreDashboard.css';
 export function TrustScoreDashboard({ province }: { province?: string }) {
   const [scores, setScores] = useState<ISPTrustScore[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [selectedISP, setSelectedISP] = useState<ISP | null>(null);
+  const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
 
-  useEffect(() => {
-    loadTrustScores();
-  }, [province]);
-
-  const loadTrustScores = async () => {
+  const loadTrustScores = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (silent) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      
       let allScores: ISPTrustScore[];
       
       if (province) {
         // Get regional scores
         const isps: ISP[] = [
-          'Turk Telekom',
+          'Türk Telekom',
           'Vodafone',
           'Turkcell Superbox',
           'Superonline',
@@ -38,11 +41,48 @@ export function TrustScoreDashboard({ province }: { province?: string }) {
       }
       
       setScores(allScores);
+      setLastUpdate(new Date());
     } catch (error) {
       console.error('Failed to load trust scores:', error);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
+  }, [province]);
+
+  useEffect(() => {
+    loadTrustScores();
+    
+    // Auto-refresh every 2 minutes
+    const intervalId = setInterval(() => {
+      loadTrustScores(true);
+    }, 2 * 60 * 1000);
+
+    // Listen for storage events (new reports added)
+    const handleStorageChange = () => {
+      loadTrustScores(true);
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    
+    // Refresh when page becomes visible
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        loadTrustScores(true);
+      }
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('storage', handleStorageChange);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [loadTrustScores]);
+
+  const handleRefresh = () => {
+    loadTrustScores(false);
   };
 
   const getScoreColor = (score: number) => {
@@ -146,12 +186,28 @@ export function TrustScoreDashboard({ province }: { province?: string }) {
   return (
     <div className="trust-dashboard">
       <div className="trust-header">
-        <h2 className="trust-title">🏆 ISS Güven Skorları</h2>
-        {province && (
-          <span className="trust-region">📍 {province}</span>
-        )}
-        <button className="btn-refresh" onClick={loadTrustScores}>
-          🔄 Yenile
+        <div className="trust-header-left">
+          <div className="trust-title-wrapper">
+            <h2 className="trust-title">🏆 ISS Güven Skorları ve Performans Analizi</h2>
+            <p className="trust-subtitle">
+              Kesinti sıklığı, çözüm süresi, şeffaflık ve kullanıcı deneyimi gibi faktörlere göre hesaplanan güvenilirlik skorları
+            </p>
+          </div>
+          {province && (
+            <span className="trust-region">📍 {province}</span>
+          )}
+          {lastUpdate && (
+            <span className="trust-last-update">
+              Son güncelleme: {lastUpdate.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
+            </span>
+          )}
+        </div>
+        <button 
+          className={`btn-refresh ${refreshing ? 'refreshing' : ''}`} 
+          onClick={handleRefresh}
+          disabled={loading || refreshing}
+        >
+          {refreshing ? '⏳ Yenileniyor...' : '🔄 Yenile'}
         </button>
       </div>
 

@@ -7,11 +7,25 @@ import { FloatingReportButton } from './components/layout/FloatingReportButton';
 import { FloatingChatButton } from './components/chat/FloatingChatButton';
 import { ChatBot } from './components/chat/ChatBot';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { HomePage } from './pages/HomePage';
-import { SpeedTestPage } from './pages/SpeedTestPage';
-import { OutageMapPage } from './pages/OutageMapPage';
-import { ISPComparisonPage } from './pages/ISPComparisonPage';
-import { HistoryPage } from './pages/HistoryPage';
+import { lazy, Suspense } from 'react';
+import { LoadingSpinner } from './components/common/LoadingSpinner';
+import { ToastProvider } from './contexts/ToastContext';
+
+// Lazy load pages for better performance
+const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
+const SpeedTestPage = lazy(() => import('./pages/SpeedTestPage').then(m => ({ default: m.SpeedTestPage })));
+const OutageMapPage = lazy(() => import('./pages/OutageMapPage').then(m => ({ default: m.OutageMapPage })));
+const ISPComparisonPage = lazy(() => import('./pages/ISPComparisonPage').then(m => ({ default: m.ISPComparisonPage })));
+const HistoryPage = lazy(() => import('./pages/HistoryPage').then(m => ({ default: m.HistoryPage })));
+const AnnouncementsPage = lazy(() => import('./pages/AnnouncementsPage').then(m => ({ default: m.AnnouncementsPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then(m => ({ default: m.SettingsPage })));
+const HelpPage = lazy(() => import('./pages/HelpPage').then(m => ({ default: m.HelpPage })));
+const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
+const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage').then(m => ({ default: m.PrivacyPolicyPage })));
+const TermsPage = lazy(() => import('./pages/TermsPage').then(m => ({ default: m.TermsPage })));
+const NotificationHistoryPage = lazy(() => import('./pages/NotificationHistoryPage').then(m => ({ default: m.NotificationHistoryPage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 import { ReportModal } from './components/report/ReportModal';
 import { useReportModal } from './hooks/useReportModal';
 import { useChatBot } from './hooks/useChatBot';
@@ -23,6 +37,7 @@ import { CrisisDetectionService } from './services/crisisDetectionService';
 import { ETAEstimationService } from './services/etaEstimationService';
 import { TrustScoreService } from './services/trustScoreService';
 import { PrivacyService } from './services/privacyService';
+import { AnnouncementService } from './services/announcementService';
 import { CrisisAlertBanner } from './components/crisis/CrisisAlertBanner';
 import { registerServiceWorker } from './utils/registerSW';
 import { initSentry } from './utils/sentry';
@@ -30,12 +45,49 @@ import { analytics } from './utils/analytics';
 import { logger } from './utils/logger';
 import './App.css';
 import './styles/dark-engineering-theme.css';
+import './styles/accessibility.css';
 
 // Inner component that uses hooks that require Router context
 function AppInner() {
   const location = useLocation();
   const { isOpen, openModal, closeModal } = useReportModal();
   const { isOpen: isChatOpen, closeChat, toggleChat } = useChatBot();
+  
+  // Keyboard shortcuts are handled inline for better control
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.isContentEditable
+      ) {
+        return;
+      }
+
+      // Ctrl/Cmd + K: Focus search
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        const searchInput = document.querySelector('.search-input') as HTMLInputElement;
+        searchInput?.focus();
+      }
+
+      // Ctrl/Cmd + ,: Settings
+      if ((e.ctrlKey || e.metaKey) && e.key === ',') {
+        e.preventDefault();
+        window.location.href = '/settings';
+      }
+
+      // Escape: Close modals
+      if (e.key === 'Escape') {
+        if (isChatOpen) closeChat();
+        if (isOpen) closeModal();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isChatOpen, isOpen, closeChat, closeModal]);
 
   // Track page views
   useEffect(() => {
@@ -45,16 +97,30 @@ function AppInner() {
   return (
     <ErrorBoundary>
       <div className="app">
+        <a href="#main-content" className="skip-to-main">
+          Ana içeriğe geç
+        </a>
         <CrisisAlertBanner />
         <Navbar />
-        <main className="main-content">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/speed-test" element={<SpeedTestPage />} />
-            <Route path="/map" element={<OutageMapPage />} />
-            <Route path="/isp-comparison" element={<ISPComparisonPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-          </Routes>
+        <main id="main-content" className="main-content" role="main">
+          <Suspense fallback={<LoadingSpinner message="Sayfa yükleniyor..." fullPage />}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/speed-test" element={<SpeedTestPage />} />
+              <Route path="/map" element={<OutageMapPage />} />
+              <Route path="/isp-comparison" element={<ISPComparisonPage />} />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="/announcements" element={<AnnouncementsPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/help" element={<HelpPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/privacy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/notifications" element={<NotificationHistoryPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
         </main>
         <Footer />
         <FloatingReportButton onClick={openModal} />
@@ -86,6 +152,10 @@ function App() {
     // Try to sync reports when app starts (if online)
     if (navigator.onLine) {
       OutageService.syncReports();
+      // Sync announcements on startup
+      AnnouncementService.syncAnnouncements().catch((error) => {
+        logger.warn('Failed to sync announcements on startup', { error });
+      });
     }
 
     // ========== EXTREME UPGRADE SERVICES INITIALIZATION ==========
@@ -207,6 +277,14 @@ function App() {
       } catch (error) {
         logger.warn('Failed to check for crisis', { error });
       }
+
+      // EXTREME UPGRADE: Sync announcements
+      try {
+        await AnnouncementService.syncAnnouncements();
+        logger.info('Announcements synced successfully');
+      } catch (error) {
+        logger.warn('Failed to sync announcements', { error });
+      }
     };
 
     const handleOffline = async () => {
@@ -234,7 +312,9 @@ function App() {
   return (
     <HelmetProvider>
       <Router>
-        <AppInner />
+        <ToastProvider>
+          <AppInner />
+        </ToastProvider>
       </Router>
     </HelmetProvider>
   );

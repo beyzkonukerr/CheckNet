@@ -169,11 +169,11 @@
 }
 
 .preference-option {
-  padding: 0.875rem 1.5rem;
+  padding: 0.625rem 1.25rem;
   background: white;
   border: 2px solid #e2e8f0;
   border-radius: 12px;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: #475569;
   cursor: pointer;
@@ -364,12 +364,12 @@
 }
 
 .btn-request-permission {
-  padding: 0.5rem 1rem;
+  padding: 0.4375rem 0.875rem;
   background: transparent;
   color: #06b6d4;
   border: 1px solid #06b6d4;
   border-radius: 6px;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -409,8 +409,8 @@
 
 .preference-test-btn {
   flex: 1;
-  padding: 0.875rem 1.5rem;
-  font-size: 0.9375rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
   font-weight: 600;
   background: transparent;
   color: #06b6d4;
@@ -443,8 +443,8 @@
 
 .preference-save-btn {
   flex: 1;
-  padding: 0.875rem 1.5rem;
-  font-size: 0.9375rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
   font-weight: 600;
   background: #06b6d4;
   color: #ffffff;

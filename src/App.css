@@ -228,9 +228,9 @@ body::before {
 
 .main-content {
   flex: 1;
-  padding-top: 70px;
+  padding-top: 60px;
   padding-bottom: var(--space-8);
-  min-height: calc(100vh - 70px);
+  min-height: calc(100vh - 60px);
   position: relative;
   background: transparent;
   transition: 
@@ -287,9 +287,9 @@ p {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-6);
+  padding: 0.625rem 1.25rem;
   font-family: var(--font-sans);
-  font-size: var(--text-base);
+  font-size: 0.875rem;
   font-weight: var(--weight-semibold);
   border: 1px solid transparent;
   border-radius: 8px;
@@ -363,8 +363,8 @@ p {
 }
 
 .btn-lg {
-  padding: var(--space-4) var(--space-8);
-  font-size: var(--text-lg);
+  padding: 0.875rem 1.75rem;
+  font-size: 1rem;
   border-radius: var(--radius-xl);
 }
 

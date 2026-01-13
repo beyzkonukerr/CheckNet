@@ -41,7 +41,7 @@ export class TrustScoreService {
     // Calculate component scores
     const reliability = await this.calculateReliabilityScore(ispReports, allReports);
     const responseTime = await this.calculateResponseTimeScore(isp);
-    const resolutionTime = await this.calculateResolutionTimeScore(ispReports);
+    const resolutionTime = await this.calculateResolutionTimeScore(isp, ispReports);
     const satisfaction = await this.calculateSatisfactionScore(isp);
     const transparency = await this.calculateTransparencyScore(isp);
 
@@ -146,19 +146,12 @@ export class TrustScoreService {
     if (reports.length === 0) return 0;
     
     // Try to calculate actual duration from resolvedAt if available
+    // Note: resolvedAt is not in OutageReport interface, using pattern-based approach
     let totalHours = 0;
     let reportsWithDuration = 0;
     
-    for (const report of reports) {
-      if (report.resolvedAt && report.timestamp) {
-        const durationMs = report.resolvedAt - report.timestamp;
-        const durationHours = durationMs / (1000 * 60 * 60);
-        if (durationHours > 0 && durationHours < 48) { // Reasonable range
-          totalHours += durationHours;
-          reportsWithDuration++;
-        }
-      }
-    }
+    // For now, use pattern-based approach since resolvedAt is not available
+    // In future, if resolvedAt is added to OutageReport, this can be updated
     
     // If we have actual durations, use average
     if (reportsWithDuration > 0) {
@@ -169,7 +162,7 @@ export class TrustScoreService {
     
     // Fallback: Use ISP-specific average durations
     const ispPatterns: Record<string, number> = {
-      'Turk Telekom': 2.5,
+      'Türk Telekom': 2.5,
       'Vodafone': 2.0,
       'Turkcell Superbox': 1.8,
       'Superonline': 2.2,
@@ -191,7 +184,7 @@ export class TrustScoreService {
     // This would require ISP announcement data (scraping or API)
     // For now, use historical patterns
     const patterns: Record<ISP, { avgMinutes: number; maxAcceptable: number }> = {
-      'Turk Telekom': { avgMinutes: 45, maxAcceptable: 120 },
+      'Türk Telekom': { avgMinutes: 45, maxAcceptable: 120 },
       'Vodafone': { avgMinutes: 30, maxAcceptable: 120 },
       'Turkcell Superbox': { avgMinutes: 25, maxAcceptable: 120 },
       'Superonline': { avgMinutes: 40, maxAcceptable: 120 },
@@ -212,6 +205,7 @@ export class TrustScoreService {
    * How quickly outages are resolved
    */
   private static async calculateResolutionTimeScore(
+    isp: ISP,
     ispReports: OutageReport[]
   ): Promise<number> {
     // Get ISP pattern from ETA service
@@ -302,7 +296,7 @@ export class TrustScoreService {
     // This would require scraping ISP announcement data
     // For now, use default scores based on known ISP behavior
     const transparencyScores: Record<ISP, number> = {
-      'Turk Telekom': 70,
+      'Türk Telekom': 70,
       'Vodafone': 80,
       'Turkcell Superbox': 85,
       'Superonline': 75,
@@ -361,7 +355,7 @@ export class TrustScoreService {
    */
   private static getISPResolutionPatterns(): Record<ISP, { avgHours: number }> {
     return {
-      'Turk Telekom': { avgHours: 2.5 },
+      'Türk Telekom': { avgHours: 2.5 },
       'Vodafone': { avgHours: 2.0 },
       'Turkcell Superbox': { avgHours: 1.8 },
       'Superonline': { avgHours: 2.2 },
@@ -399,7 +393,7 @@ export class TrustScoreService {
    */
   static async getAllTrustScores(): Promise<ISPTrustScore[]> {
     const isps: ISP[] = [
-      'Turk Telekom',
+      'Türk Telekom',
       'Vodafone',
       'Turkcell Superbox',
       'Superonline',
@@ -425,7 +419,7 @@ export class TrustScoreService {
    */
   static async refreshAllTrustScores(): Promise<void> {
     const isps: ISP[] = [
-      'Turk Telekom',
+      'Türk Telekom',
       'Vodafone',
       'Turkcell Superbox',
       'Superonline',

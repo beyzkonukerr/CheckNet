@@ -154,19 +154,54 @@ export function DiagnosisCard({
     }
   };
 
+  const getDiagnosisDescription = () => {
+    if (!diagnosis) return '';
+    switch (diagnosis.diagnosis) {
+      case 'REGIONAL':
+        return 'Bölgenizde birden fazla kullanıcı benzer sorunlar yaşıyor. Bu durum genellikle ISS altyapısı veya bölgesel bir arıza ile ilgilidir.';
+      case 'PERSONAL':
+        return 'Sorun büyük olasılıkla kişisel cihazınız, modem/router ayarlarınız veya lokal bağlantınızla ilgilidir. Bölgesel bir kesinti görünmüyor.';
+      case 'UNCERTAIN':
+        return 'Mevcut veriler kesin bir tanı koymak için yetersiz. Daha fazla veri toplandıkça tanı güncellenecektir.';
+      default:
+        return '';
+    }
+  };
+
+  const getScoreColor = (score: number) => {
+    if (score >= 70) return '#ef4444'; // Kırmızı - Yüksek risk
+    if (score >= 40) return '#f59e0b'; // Turuncu - Orta risk
+    return '#10b981'; // Yeşil - Düşük risk
+  };
+
+  const getScoreLabel = (label: string) => {
+    const descriptions: Record<string, string> = {
+      'Bölgesel': 'Aynı bölgedeki diğer kullanıcıların bildirdiği sorunlar',
+      'ISS': 'ISS genelinde yaşanan sorunlar',
+      'Mahalle': 'Aynı mahalle/subnet\'teki benzer sorunlar',
+      'Cihaz': 'Cihazınıza özel sorunlar (modem, router, ayarlar)'
+    };
+    return descriptions[label] || '';
+  };
+
   return (
     <div className="diagnosis-card">
       <div className="diagnosis-header">
-        <h3 className="diagnosis-title">
-          {getDiagnosisIcon()} Sorun Tanısı
-        </h3>
+        <div className="diagnosis-header-content">
+          <h3 className="diagnosis-title">
+            {getDiagnosisIcon()} Sorun Tanısı
+          </h3>
+          <p className="diagnosis-subtitle">
+            İnternet sorununuzun bölgesel mi yoksa kişisel mi olduğunu analiz ediyoruz
+          </p>
+        </div>
         {!diagnosis && (
           <button
             className="btn-diagnosis"
             onClick={performDiagnosis}
             disabled={loading}
           >
-            {loading ? 'Analiz Ediliyor...' : 'Tanı Koy'}
+            {loading ? '⏳ Analiz Ediliyor...' : '🔍 Tanı Koy'}
           </button>
         )}
       </div>
@@ -196,45 +231,130 @@ export function DiagnosisCard({
       {diagnosis && (
         <>
           <div className="diagnosis-result" style={{ borderColor: getDiagnosisColor() }}>
-            <div className="diagnosis-status">
-              <span className="diagnosis-label">{getDiagnosisLabel()}</span>
-              <span className="diagnosis-confidence">Güven: {diagnosis.confidence}%</span>
+            <div className="diagnosis-status-header">
+              <div className="diagnosis-status-main">
+                <span className="diagnosis-label">{getDiagnosisLabel()}</span>
+                <span className="diagnosis-description">{getDiagnosisDescription()}</span>
+              </div>
+              <div className="diagnosis-confidence-badge">
+                <span className="confidence-label">Güven Oranı</span>
+                <span className="confidence-value">{diagnosis.confidence}%</span>
+              </div>
             </div>
 
-            <div className="diagnosis-scores">
-              <div className="score-item">
-                <span className="score-label">Bölgesel:</span>
-                <span className="score-value">{Math.round(diagnosis.score.regional)}%</span>
-              </div>
-              <div className="score-item">
-                <span className="score-label">ISS:</span>
-                <span className="score-value">{Math.round(diagnosis.score.isp)}%</span>
-              </div>
-              <div className="score-item">
-                <span className="score-label">Mahalle:</span>
-                <span className="score-value">{Math.round(diagnosis.score.neighborhood)}%</span>
-              </div>
-              <div className="score-item">
-                <span className="score-label">Cihaz:</span>
-                <span className="score-value">{Math.round(diagnosis.score.device)}%</span>
+            <div className="diagnosis-analysis-section">
+              <h4 className="analysis-title">📊 Detaylı Analiz</h4>
+              <p className="analysis-description">
+                Sorununuzun kaynağını belirlemek için aşağıdaki faktörler analiz edildi:
+              </p>
+              
+              <div className="diagnosis-scores">
+                <div className="score-item">
+                  <div className="score-header">
+                    <span className="score-label">🌍 Bölgesel Faktör</span>
+                    <span className="score-value" style={{ color: getScoreColor(diagnosis.score.regional) }}>
+                      {Math.round(diagnosis.score.regional)}%
+                    </span>
+                  </div>
+                  <p className="score-description">{getScoreLabel('Bölgesel')}</p>
+                  <div className="score-bar">
+                    <div 
+                      className="score-bar-fill" 
+                      style={{ 
+                        width: `${diagnosis.score.regional}%`,
+                        backgroundColor: getScoreColor(diagnosis.score.regional)
+                      }}
+                    ></div>
+                  </div>
+                </div>
+
+                <div className="score-item">
+                  <div className="score-header">
+                    <span className="score-label">📡 ISS Faktörü</span>
+                    <span className="score-value" style={{ color: getScoreColor(diagnosis.score.isp) }}>
+                      {Math.round(diagnosis.score.isp)}%
+                    </span>
+                  </div>
+                  <p className="score-description">{getScoreLabel('ISS')}</p>
+                  <div className="score-bar">
+                    <div 
+                      className="score-bar-fill" 
+                      style={{ 
+                        width: `${diagnosis.score.isp}%`,
+                        backgroundColor: getScoreColor(diagnosis.score.isp)
+                      }}
+                    ></div>
+                  </div>
+                </div>
+
+                <div className="score-item">
+                  <div className="score-header">
+                    <span className="score-label">🏘️ Mahalle Faktörü</span>
+                    <span className="score-value" style={{ color: getScoreColor(diagnosis.score.neighborhood) }}>
+                      {Math.round(diagnosis.score.neighborhood)}%
+                    </span>
+                  </div>
+                  <p className="score-description">{getScoreLabel('Mahalle')}</p>
+                  <div className="score-bar">
+                    <div 
+                      className="score-bar-fill" 
+                      style={{ 
+                        width: `${diagnosis.score.neighborhood}%`,
+                        backgroundColor: getScoreColor(diagnosis.score.neighborhood)
+                      }}
+                    ></div>
+                  </div>
+                </div>
+
+                <div className="score-item">
+                  <div className="score-header">
+                    <span className="score-label">💻 Cihaz Faktörü</span>
+                    <span className="score-value" style={{ color: getScoreColor(diagnosis.score.device) }}>
+                      {Math.round(diagnosis.score.device)}%
+                    </span>
+                  </div>
+                  <p className="score-description">{getScoreLabel('Cihaz')}</p>
+                  <div className="score-bar">
+                    <div 
+                      className="score-bar-fill" 
+                      style={{ 
+                        width: `${diagnosis.score.device}%`,
+                        backgroundColor: getScoreColor(diagnosis.score.device)
+                      }}
+                    ></div>
+                  </div>
+                </div>
               </div>
             </div>
 
             <div className="diagnosis-recommendation">
-              <p>{diagnosis.recommendation}</p>
+              <div className="recommendation-header">
+                <span className="recommendation-icon">💡</span>
+                <span className="recommendation-title">Öneriler</span>
+              </div>
+              <p className="recommendation-text">{diagnosis.recommendation}</p>
             </div>
 
             {diagnosis.evidence.length > 0 && (
               <details className="diagnosis-evidence">
-                <summary>Kanıtlar ({diagnosis.evidence.length})</summary>
-                <ul>
+                <summary className="evidence-summary">
+                  <span className="evidence-icon">🔍</span>
+                  <span>Analiz Kanıtları ({diagnosis.evidence.length})</span>
+                  <span className="evidence-toggle">Detayları göster</span>
+                </summary>
+                <div className="evidence-list">
                   {diagnosis.evidence.map((evidence, index) => (
-                    <li key={index}>
-                      <strong>{evidence.type}:</strong> {evidence.description}
-                      <span className="evidence-impact"> (Etki: {Math.round(evidence.impact)}%)</span>
-                    </li>
+                    <div key={index} className="evidence-item">
+                      <div className="evidence-header">
+                        <span className="evidence-type">{evidence.type}</span>
+                        <span className="evidence-impact" style={{ color: getScoreColor(evidence.impact) }}>
+                          Etki: {Math.round(evidence.impact)}%
+                        </span>
+                      </div>
+                      <p className="evidence-description">{evidence.description}</p>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </details>
             )}
 

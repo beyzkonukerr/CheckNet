@@ -38,11 +38,37 @@ export class NotificationService {
   }
 
   /**
+   * Save notification to history
+   */
+  private static saveToHistory(title: string, body: string, type: 'outage' | 'resolved' | 'crisis' | 'network' = 'outage'): void {
+    try {
+      const historyItem = {
+        id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        title,
+        body,
+        timestamp: Date.now(),
+        read: false,
+        type,
+      };
+
+      const stored = localStorage.getItem('notificationHistory');
+      const history: typeof historyItem[] = stored ? JSON.parse(stored) : [];
+      history.unshift(historyItem);
+      
+      // Keep only last 100 notifications
+      const trimmed = history.slice(0, 100);
+      localStorage.setItem('notificationHistory', JSON.stringify(trimmed));
+    } catch (error) {
+      console.warn('Failed to save notification to history:', error);
+    }
+  }
+
+  /**
    * Show a notification
    */
   static async showNotification(
     title: string,
-    options?: NotificationOptions
+    options?: NotificationOptions & { type?: 'outage' | 'resolved' | 'crisis' | 'network' }
   ): Promise<Notification | null> {
     if (!this.isSupported()) {
       console.warn('Notifications not supported');
@@ -63,6 +89,9 @@ export class NotificationService {
         badge: '/icon-192x192.png',
         ...options,
       });
+
+      // Save to history
+      this.saveToHistory(title, options?.body || '', options?.type || 'outage');
 
       // Auto-close after 5 seconds
       setTimeout(() => {
@@ -88,6 +117,7 @@ export class NotificationService {
       body: `İndirme: ${result.downloadSpeed.toFixed(2)} Mbps | Yükleme: ${result.uploadSpeed.toFixed(2)} Mbps | Ping: ${result.ping} ms`,
       tag: 'speed-test-complete',
       requireInteraction: false,
+      type: 'outage',
     });
   }
 
@@ -122,12 +152,14 @@ export class NotificationService {
         body: 'Verileriniz senkronize ediliyor...',
         tag: 'network-online',
         requireInteraction: false,
+        type: 'network',
       });
     } else {
       await this.showNotification('İnternet Bağlantısı Kesildi ⚠️', {
         body: 'Uygulama offline modda çalışmaya devam edecek',
         tag: 'network-offline',
         requireInteraction: false,
+        type: 'network',
       });
     }
   }
@@ -145,6 +177,7 @@ export class NotificationService {
       tag: 'favorite-service-issue',
       requireInteraction: true,
       icon: '/icon-192x192.png',
+      type: 'outage',
     });
   }
 

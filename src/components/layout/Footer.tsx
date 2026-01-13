@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import './Footer.css';
 
 export function Footer() {
@@ -25,14 +26,22 @@ export function Footer() {
         </div>
 
         <div className="footer-section">
-          <h3 className="footer-title">İletişim</h3>
-          <p className="footer-text">
-            Sorularınız için bizimle iletişime geçin.
-          </p>
-          <p className="footer-copyright">
-            © 2024 CheckNet. Tüm hakları saklıdır.
-          </p>
+          <h3 className="footer-title">Bağlantılar</h3>
+          <ul className="footer-links">
+            <li><Link to="/help">Yardım</Link></li>
+            <li><Link to="/about">Hakkında</Link></li>
+            <li><Link to="/contact">İletişim</Link></li>
+            <li><Link to="/settings">Ayarlar</Link></li>
+            <li><Link to="/notifications">Bildirim Geçmişi</Link></li>
+            <li><Link to="/privacy">Gizlilik Politikası</Link></li>
+            <li><Link to="/terms">Kullanım Şartları</Link></li>
+          </ul>
         </div>
+      </div>
+      <div className="footer-bottom">
+        <p className="footer-copyright">
+          © 2024 CheckNet. Tüm hakları saklıdır.
+        </p>
       </div>
     </footer>
   );

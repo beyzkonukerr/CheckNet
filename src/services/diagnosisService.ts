@@ -382,12 +382,17 @@ export class DiagnosisService {
   ): string {
     switch (diagnosis) {
       case 'REGIONAL':
+        const regionalEvidence = evidence.filter(e => e.type === 'REGIONAL');
+        const regionalCount = regionalEvidence.length > 0 
+          ? regionalEvidence[0].description.match(/\d+/)?.[0] || 'birkaç'
+          : 'birkaç';
         return `Bu bir bölgesel kesinti gibi görünüyor (${Math.round(score)}% olasılık). ` +
-          `Benzer konumlarda ${evidence.filter(e => e.type === 'REGIONAL').length > 0 ? 'birçok' : 'birkaç'} bildirim var. ` +
+          `Benzer konumlarda ${regionalCount} bildirim var. ` +
           `ISP'nizden haber bekleyin veya teknik desteği arayın.`;
 
       case 'PERSONAL':
-        return `Bu muhtemelen kişisel bir sorun (${Math.round(100 - score)}% olasılık). ` +
+        const personalScore = Math.round(100 - score);
+        return `Bu muhtemelen kişisel bir sorun (${personalScore}% olasılık). ` +
           `Modem/router'ı yeniden başlatmayı deneyin. Sorun devam ederse ISP teknik desteği ile iletişime geçin.`;
 
       case 'UNCERTAIN':

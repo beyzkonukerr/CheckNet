@@ -8,6 +8,7 @@ import { outageReportSchema, validateForm, getFormattedErrors } from '../../util
 import { logger } from '../../utils/logger';
 import { analytics } from '../../utils/analytics';
 import { addSentryBreadcrumb } from '../../utils/sentry';
+import { useToastContext } from '../../contexts/ToastContext';
 import './ReportModal.css';
 
 interface ReportModalProps {
@@ -16,6 +17,7 @@ interface ReportModalProps {
 }
 
 export function ReportModal({ isOpen, onClose }: ReportModalProps) {
+  const toast = useToastContext();
   const [isp, setISP] = useState<ISP>('Türk Telekom');
   const [province, setProvince] = useState('');
   const [district, setDistrict] = useState('');
@@ -161,6 +163,8 @@ export function ReportModal({ isOpen, onClose }: ReportModalProps) {
       }
 
       setSuccess(true);
+      setError('');
+      toast.success('Kesinti bildirimi başarıyla kaydedildi! Teşekkürler.');
       
       // Close modal after 2 seconds
       setTimeout(() => {
@@ -169,6 +173,7 @@ export function ReportModal({ isOpen, onClose }: ReportModalProps) {
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Bir hata oluştu.';
       setError(errorMessage);
+      toast.error(errorMessage);
       
       // Log error
       logger.error('Failed to submit outage report', err instanceof Error ? err : new Error(errorMessage), {
@@ -196,39 +201,54 @@ export function ReportModal({ isOpen, onClose }: ReportModalProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div 
+      className="modal-overlay" 
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 className="modal-title">Kesinti Bildir</h2>
-          <button className="modal-close" onClick={onClose}>×</button>
+          <h2 id="modal-title" className="modal-title">Kesinti Bildir</h2>
+          <button 
+            className="modal-close" 
+            onClick={onClose}
+            aria-label="Modalı kapat"
+            type="button"
+          >
+            ×
+          </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="report-form">
+        <form onSubmit={handleSubmit} className="report-form" noValidate>
           {error && (
-            <div className="alert alert-error">
+            <div className="alert alert-error" role="alert" aria-live="assertive">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="alert alert-success">
+            <div className="alert alert-success" role="alert" aria-live="polite">
               Bildiriminiz başarıyla kaydedildi! Teşekkürler.
             </div>
           )}
 
           {rateLimitTime !== null && rateLimitTime > 0 && (
-            <div className="alert alert-warning">
+            <div className="alert alert-warning" role="alert" aria-live="polite">
               Çok sık bildirim gönderiyorsunuz. Lütfen {formatTimeRemaining(rateLimitTime)} sonra tekrar deneyin.
             </div>
           )}
 
           <div className="form-group">
-            <label className="form-label">IP Adresi (Otomatik)</label>
+            <label htmlFor="ip-address" className="form-label">IP Adresi (Otomatik)</label>
             <input
+              id="ip-address"
               type="text"
               className="form-input"
               value={ipAddress || 'Yükleniyor...'}
               disabled
+              aria-label="IP adresi otomatik algılanıyor"
             />
             <small className="form-help">
               IP adresiniz otomatik olarak algılanmaktadır.
@@ -236,12 +256,14 @@ export function ReportModal({ isOpen, onClose }: ReportModalProps) {
           </div>
 
           <div className="form-group">
-            <label className="form-label">İnternet Servis Sağlayıcı (ISS)</label>
+            <label htmlFor="isp-select" className="form-label">İnternet Servis Sağlayıcı (ISS)</label>
             <select
+              id="isp-select"
               className="form-select"
               value={isp}
               onChange={(e) => setISP(e.target.value as ISP)}
               required
+              aria-required="true"
             >
               {isps.map(ispOption => (
                 <option key={ispOption} value={ispOption}>
@@ -252,8 +274,9 @@ export function ReportModal({ isOpen, onClose }: ReportModalProps) {
           </div>
 
           <div className="form-group">
-            <label className="form-label">İl</label>
+            <label htmlFor="province-select" className="form-label">İl</label>
             <select
+              id="province-select"
               className="form-select"
               value={province}
               onChange={(e) => {
@@ -261,6 +284,7 @@ export function ReportModal({ isOpen, onClose }: ReportModalProps) {
                 setDistrict(''); // Reset district when province changes
               }}
               required
+              aria-required="true"
             >
               <option value="">İl Seçin</option>
               {provinces.map(p => (
@@ -272,13 +296,16 @@ export function ReportModal({ isOpen, onClose }: ReportModalProps) {
           </div>
 
           <div className="form-group">
-            <label className="form-label">İlçe</label>
+            <label htmlFor="district-select" className="form-label">İlçe</label>
             <select
+              id="district-select"
               className="form-select"
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
               required
-              disabled={!province}
+              disabled={!province || availableDistricts.length === 0}
+              aria-required="true"
+              aria-disabled={!province || availableDistricts.length === 0}
             >
               <option value="">İlçe Seçin</option>
               {availableDistricts.map(d => (
@@ -295,13 +322,15 @@ export function ReportModal({ isOpen, onClose }: ReportModalProps) {
               className="btn btn-secondary"
               onClick={onClose}
               disabled={loading}
+              aria-label="Formu kapat"
             >
               İptal
             </button>
             <button
               type="submit"
               className="btn btn-primary"
-              disabled={loading || rateLimitTime !== null}
+              disabled={loading || (rateLimitTime !== null && rateLimitTime > 0)}
+              aria-busy={loading}
             >
               {loading ? 'Gönderiliyor...' : 'Bildir'}
             </button>

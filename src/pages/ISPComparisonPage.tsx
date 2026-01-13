@@ -11,6 +11,7 @@ import {
 } from 'chart.js';
 import { OutageService } from '../services/outageService';
 import { OutageStats } from '../types';
+import { SEO } from '../components/layout/SEO';
 import './ISPComparisonPage.css';
 
 ChartJS.register(
@@ -46,8 +47,10 @@ export function ISPComparisonPage() {
   if (loading) {
     return (
       <div className="page-container">
-        <div className="loading">
-          <div className="spinner"></div>
+        <div className="container">
+          <div className="loading">
+            <div className="spinner"></div>
+          </div>
         </div>
       </div>
     );
@@ -56,38 +59,30 @@ export function ISPComparisonPage() {
   if (!stats || Object.keys(stats.byISP).length === 0) {
     return (
       <div className="page-container">
-        <div className="empty-state">
-          <div className="empty-icon">📊</div>
-          <h2>Karşılaştırma verisi bulunamadı</h2>
-          <p>ISS karşılaştırması için yeterli bildirim yok.</p>
+        <div className="container">
+          <div className="empty-state">
+            <div className="empty-icon">📊</div>
+            <h2>Karşılaştırma verisi bulunamadı</h2>
+            <p>ISS karşılaştırması için yeterli bildirim yok.</p>
+          </div>
         </div>
       </div>
     );
   }
 
   const ispEntries = Object.entries(stats.byISP).sort(([, a], [, b]) => b - a);
+  const totalReports = Object.values(stats.byISP).reduce((sum, count) => sum + count, 0);
 
-  const comparisonChartData = {
+  const chartData = {
     labels: ispEntries.map(([name]) => name),
     datasets: [
       {
-        label: 'Toplam Bildirim Sayısı',
+        label: 'Bildirim Sayısı',
         data: ispEntries.map(([, count]) => count),
-        backgroundColor: [
-          'rgba(37, 99, 235, 0.8)',
-          'rgba(16, 185, 129, 0.8)',
-          'rgba(245, 158, 11, 0.8)',
-          'rgba(239, 68, 68, 0.8)',
-          'rgba(139, 92, 246, 0.8)',
-          'rgba(236, 72, 153, 0.8)',
-          'rgba(14, 165, 233, 0.8)',
-          'rgba(34, 197, 94, 0.8)',
-        ],
+        backgroundColor: '#06b6d4',
       },
     ],
   };
-
-    const totalReports = Object.values(stats.byISP).reduce((sum, count) => sum + count, 0);
 
   const chartOptions = {
     responsive: true,
@@ -96,8 +91,11 @@ export function ISPComparisonPage() {
       legend: {
         display: false,
       },
-      title: {
-        display: false,
+      tooltip: {
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        padding: 10,
+        titleFont: { size: 12 },
+        bodyFont: { size: 11 },
       },
     },
     scales: {
@@ -105,65 +103,72 @@ export function ISPComparisonPage() {
         beginAtZero: true,
         ticks: {
           stepSize: 1,
+          font: {
+            size: 9,
+          },
+        },
+        grid: {
+          color: 'rgba(0, 0, 0, 0.05)',
+        },
+      },
+      x: {
+        grid: {
+          display: false,
+        },
+        ticks: {
+          font: {
+            size: 9,
+          },
         },
       },
     },
   };
 
   return (
-    <div className="page-container">
-      <div className="container">
-        <div className="comparison-header">
-          <h1 className="section-title">ISS Karşılaştırması</h1>
-          <p className="comparison-description">
+    <>
+      <SEO 
+        title="ISS Karşılaştırması"
+        description="Türkiye'deki internet servis sağlayıcılarını karşılaştırın. Kesinti sıklığı, güven skorları ve performans analizleri."
+      />
+      <div className="page-container">
+        <div className="container">
+          <div className="page-header">
+            <h1 className="page-title">ISS Karşılaştırması</h1>
+          <p className="page-description">
             İnternet servis sağlayıcılarına göre kesinti bildirimlerini karşılaştırın.
           </p>
         </div>
 
-        <div className="comparison-stats">
-          <div className="stat-card-large">
-            <div className="stat-icon">📊</div>
-            <div className="stat-value">{totalReports.toLocaleString('tr-TR')}</div>
-            <div className="stat-label">Toplam Karşılaştırma Verisi</div>
+        <div className="summary-card">
+          <div className="summary-label">Toplam Bildirim</div>
+          <div className="summary-value">{totalReports.toLocaleString('tr-TR')}</div>
+        </div>
+
+        <div className="chart-card">
+          <h2 className="chart-title">ISS Bazlı Dağılım</h2>
+          <div className="chart-wrapper">
+            <Bar data={chartData} options={chartOptions} />
           </div>
         </div>
 
-        <div className="comparison-chart-card">
-          <h2 className="chart-title">ISS Bazlı Bildirim Dağılımı</h2>
-          <div className="chart-container-large">
-            <Bar 
-              data={comparisonChartData} 
-              options={{
-                ...chartOptions,
-                indexAxis: 'y' as const,
-                plugins: {
-                  ...chartOptions.plugins,
-                  legend: {
-                    display: true,
-                    position: 'top' as const,
-                  },
-                },
-              }} 
-            />
-          </div>
-        </div>
-
-        <div className="isp-list">
-          <h2 className="section-title-small">Detaylı Listeleme</h2>
-          <div className="isp-items">
+        <div className="isp-table-card">
+          <h2 className="table-title">Detaylı Liste</h2>
+          <div className="isp-table">
             {ispEntries.map(([isp, count], index) => {
               const percentage = ((count / totalReports) * 100).toFixed(1);
               return (
-                <div key={isp} className="isp-item">
+                <div key={isp} className="isp-row">
                   <div className="isp-rank">#{index + 1}</div>
-                  <div className="isp-name">{isp}</div>
-                  <div className="isp-stats">
-                    <div className="isp-count">{count} bildirim</div>
-                    <div className="isp-percentage">%{percentage}</div>
+                  <div className="isp-info">
+                    <div className="isp-name">{isp}</div>
+                    <div className="isp-meta">
+                      <span className="isp-count">{count} bildirim</span>
+                      <span className="isp-percentage">%{percentage}</span>
+                    </div>
                   </div>
-                  <div className="isp-bar">
+                  <div className="isp-bar-container">
                     <div
-                      className="isp-bar-fill"
+                      className="isp-bar"
                       style={{ width: `${percentage}%` }}
                     ></div>
                   </div>
@@ -173,11 +178,7 @@ export function ISPComparisonPage() {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
-
-
-
-
-

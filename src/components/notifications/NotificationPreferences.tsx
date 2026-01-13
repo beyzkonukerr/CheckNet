@@ -3,6 +3,7 @@ import { ServiceType, ISP } from '../../types';
 import { NotificationPreferencesService } from '../../services/notificationPreferencesService';
 import { NotificationService } from '../../services/notificationService';
 import { OutageService } from '../../services/outageService';
+import { useToastContext } from '../../contexts/ToastContext';
 import './NotificationPreferences.css';
 
 const AVAILABLE_SERVICE_TYPES: { value: ServiceType; label: string }[] = [
@@ -31,6 +32,7 @@ interface NotificationExample {
 }
 
 export function NotificationPreferences() {
+  const toast = useToastContext();
   const [enabled, setEnabled] = useState(false);
   const [serviceTypes, setServiceTypes] = useState<ServiceType[]>([]);
   const [favoriteISPs, setFavoriteISPs] = useState<ISP[]>([]);
@@ -122,28 +124,34 @@ export function NotificationPreferences() {
   const handleSave = async () => {
     // Validate inputs
     if (!enabled) {
+      const errorMsg = 'Bildirimleri etkinleştirmek için önce "Bildirimleri Etkinleştir" seçeneğini işaretleyin.';
       setSaveMessage({
         type: 'error',
-        text: 'Bildirimleri etkinleştirmek için önce "Bildirimleri Etkinleştir" seçeneğini işaretleyin.',
+        text: errorMsg,
       });
+      toast.error(errorMsg);
       setTimeout(() => setSaveMessage(null), 4000);
       return;
     }
 
     if (!hasPermission) {
+      const errorMsg = 'Bildirim izni verilmedi. Lütfen önce "İzin İste" butonuna tıklayın.';
       setSaveMessage({
         type: 'error',
-        text: 'Bildirim izni verilmedi. Lütfen önce "İzin İste" butonuna tıklayın.',
+        text: errorMsg,
       });
+      toast.error(errorMsg);
       setTimeout(() => setSaveMessage(null), 4000);
       return;
     }
 
     if (serviceTypes.length === 0 || favoriteISPs.length === 0) {
+      const errorMsg = 'Lütfen en az bir hizmet türü ve bir ISS seçin.';
       setSaveMessage({
         type: 'error',
-        text: 'Lütfen en az bir hizmet türü ve bir ISS seçin.',
+        text: errorMsg,
       });
+      toast.error(errorMsg);
       setTimeout(() => setSaveMessage(null), 4000);
       return;
     }
@@ -171,17 +179,21 @@ export function NotificationPreferences() {
           NotificationPreferencesService.checkAndNotify();
         }, 1000);
 
+        const successMsg = `✅ Bildirimler aktif! ${favoriteISPs.length} ISS için kesinti bildirimleri alacaksınız.`;
         setSaveMessage({
           type: 'success',
-          text: `✅ Bildirimler aktif! ${favoriteISPs.length} ISS için kesinti bildirimleri alacaksınız.`,
+          text: successMsg,
         });
+        toast.success(successMsg);
       } else {
         // Stop checks if not fully configured
         NotificationPreferencesService.stopPeriodicChecks();
+        const successMsg = 'Tercihler kaydedildi, ancak bildirimler pasif. Aktifleştirmek için tüm ayarları tamamlayın.';
         setSaveMessage({
           type: 'success',
-          text: 'Tercihler kaydedildi, ancak bildirimler pasif. Aktifleştirmek için tüm ayarları tamamlayın.',
+          text: successMsg,
         });
+        toast.info(successMsg);
       }
 
       // Trigger storage event to notify other components
@@ -193,10 +205,12 @@ export function NotificationPreferences() {
       setTimeout(() => setSaveMessage(null), 5000);
     } catch (error) {
       console.error('Error saving preferences:', error);
+      const errorMsg = 'Tercihler kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.';
       setSaveMessage({
         type: 'error',
-        text: 'Tercihler kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.',
+        text: errorMsg,
       });
+      toast.error(errorMsg);
       setTimeout(() => setSaveMessage(null), 4000);
     } finally {
       setSaving(false);
@@ -225,10 +239,12 @@ export function NotificationPreferences() {
       const permission = await NotificationService.requestPermission();
       setHasPermission(permission === 'granted');
       if (permission !== 'granted') {
+        const errorMsg = 'Bildirim izni verilmedi. Lütfen tarayıcı ayarlarından izin verin.';
         setSaveMessage({
           type: 'error',
-          text: 'Bildirim izni verilmedi. Lütfen tarayıcı ayarlarından izin verin.',
+          text: errorMsg,
         });
+        toast.error(errorMsg);
         setTimeout(() => setSaveMessage(null), 5000);
         return;
       }
@@ -236,10 +252,12 @@ export function NotificationPreferences() {
 
     // Check if preferences are configured
     if (favoriteISPs.length === 0 || serviceTypes.length === 0) {
+      const errorMsg = 'Test için önce en az bir ISS ve hizmet türü seçin, sonra kaydedin.';
       setSaveMessage({
         type: 'error',
-        text: 'Test için önce en az bir ISS ve hizmet türü seçin, sonra kaydedin.',
+        text: errorMsg,
       });
+      toast.error(errorMsg);
       setTimeout(() => setSaveMessage(null), 4000);
       return;
     }
@@ -263,22 +281,28 @@ export function NotificationPreferences() {
       );
 
       if (notification) {
+        const successMsg = '✅ Test bildirimi gönderildi! Bildirimleriniz çalışıyor.';
         setSaveMessage({
           type: 'success',
-          text: '✅ Test bildirimi gönderildi! Bildirimleriniz çalışıyor.',
+          text: successMsg,
         });
+        toast.success(successMsg);
       } else {
+        const errorMsg = 'Bildirim gönderilemedi. Tarayıcı ayarlarını kontrol edin.';
         setSaveMessage({
           type: 'error',
-          text: 'Bildirim gönderilemedi. Tarayıcı ayarlarını kontrol edin.',
+          text: errorMsg,
         });
+        toast.error(errorMsg);
       }
     } catch (error) {
       console.error('Error sending test notification:', error);
+      const errorMsg = 'Test bildirimi gönderilemedi. Lütfen tekrar deneyin.';
       setSaveMessage({
         type: 'error',
-        text: 'Test bildirimi gönderilemedi. Lütfen tekrar deneyin.',
+        text: errorMsg,
       });
+      toast.error(errorMsg);
     } finally {
       setTesting(false);
       setTimeout(() => setSaveMessage(null), 5000);
@@ -347,11 +371,15 @@ export function NotificationPreferences() {
                     const permission = await NotificationService.requestPermission();
                     setHasPermission(permission === 'granted');
                     if (permission === 'granted') {
+                      const successMsg = 'Bildirim izni verildi!';
                       setSaveMessage({
                         type: 'success',
-                        text: 'Bildirim izni verildi!',
+                        text: successMsg,
                       });
+                      toast.success(successMsg);
                       setTimeout(() => setSaveMessage(null), 3000);
+                    } else {
+                      toast.warning('Bildirim izni reddedildi. Tarayıcı ayarlarından manuel olarak izin verebilirsiniz.');
                     }
                   }}
                 >

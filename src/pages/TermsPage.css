@@ -1,0 +1,161 @@
+/* Terms Page */
+
+.page-container {
+  min-height: calc(100vh - 70px);
+  padding: 2rem 0;
+  background: #ffffff;
+}
+
+[data-theme='dark'] .page-container {
+  background: #0f172a;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.terms-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+[data-theme='dark'] .terms-header {
+  border-bottom-color: #334155;
+}
+
+.terms-updated {
+  color: #6b7280;
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+[data-theme='dark'] .terms-updated {
+  color: #9ca3af;
+}
+
+.terms-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.terms-section {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 2rem;
+}
+
+[data-theme='dark'] .terms-section {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+.terms-section-title {
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 1rem 0;
+  letter-spacing: -0.01em;
+}
+
+[data-theme='dark'] .terms-section-title {
+  color: #f9fafb;
+}
+
+.terms-subtitle {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 1.5rem 0 0.75rem 0;
+}
+
+[data-theme='dark'] .terms-subtitle {
+  color: #f9fafb;
+}
+
+.terms-text {
+  color: #374151;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  margin: 0 0 1rem 0;
+}
+
+[data-theme='dark'] .terms-text {
+  color: #cbd5e1;
+}
+
+.terms-text:last-child {
+  margin-bottom: 0;
+}
+
+.terms-list {
+  color: #374151;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  margin: 0 0 1rem 0;
+  padding-left: 1.5rem;
+}
+
+[data-theme='dark'] .terms-list {
+  color: #cbd5e1;
+}
+
+.terms-list li {
+  margin-bottom: 0.75rem;
+}
+
+.terms-list li:last-child {
+  margin-bottom: 0;
+}
+
+.terms-list strong {
+  color: #111827;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .terms-list strong {
+  color: #f9fafb;
+}
+
+.terms-list a {
+  color: #06b6d4;
+  text-decoration: none;
+}
+
+[data-theme='dark'] .terms-list a {
+  color: #22d3ee;
+}
+
+.terms-list a:hover {
+  text-decoration: underline;
+  color: #0891b2;
+}
+
+[data-theme='dark'] .terms-list a:hover {
+  color: #06b6d4;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    padding: 0 1.5rem;
+  }
+
+  .terms-section {
+    padding: 1.5rem;
+  }
+
+  .terms-section-title {
+    font-size: 1.25rem;
+  }
+
+  .terms-subtitle {
+    font-size: 1rem;
+  }
+}

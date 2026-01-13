@@ -4,12 +4,12 @@
   position: fixed;
   right: 2rem;
   bottom: 8rem;
-  width: 680px;
+  width: 480px;
   max-width: calc(100vw - 4rem);
-  height: 780px;
+  height: 600px;
   max-height: calc(100vh - 10rem);
   background: #ffffff;
-  border-radius: 32px;
+  border-radius: 24px;
   box-shadow: 
     0 30px 80px rgba(0, 0, 0, 0.35),
     0 0 60px rgba(124, 58, 237, 0.3),
@@ -53,14 +53,14 @@
 
 .chatbot-header {
   background: linear-gradient(135deg, #7c3aed 0%, #db2777 50%, #06b6d4 100%);
-  padding: 2rem 2rem;
+  padding: 1.25rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
   position: relative;
   overflow: hidden;
-  min-height: 100px;
+  min-height: 75px;
 }
 
 .chatbot-header::before {
@@ -84,9 +84,9 @@
 }
 
 .chatbot-header .chatbot-avatar-container .chatbot-speech-bubble {
-  width: 36px;
-  height: 36px;
-  font-size: 1.25rem;
+  width: 32px;
+  height: 32px;
+  font-size: 1.125rem;
 }
 
 .chatbot-speech-bubble {
@@ -116,16 +116,16 @@
 
 .chatbot-title {
   color: white;
-  font-size: 1.5rem;
+  font-size: 1.125rem;
   font-weight: 800;
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 0.25rem 0;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   letter-spacing: -0.02em;
 }
 
 .chatbot-subtitle {
   color: rgba(255, 255, 255, 0.95);
-  font-size: 1rem;
+  font-size: 0.875rem;
   margin: 0;
   font-weight: 600;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
@@ -135,11 +135,11 @@
   background: rgba(255, 255, 255, 0.25);
   border: 2px solid rgba(255, 255, 255, 0.3);
   color: white;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -157,10 +157,10 @@
 .chatbot-messages {
   flex: 1;
   overflow-y: auto;
-  padding: 2rem;
+  padding: 1.25rem 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
   background: linear-gradient(to bottom, #f8fafc 0%, #ffffff 100%);
 }
 
@@ -225,8 +225,8 @@
 
 .message-avatar {
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -278,8 +278,8 @@
 }
 
 .message-text {
-  font-size: 1rem;
-  line-height: 1.7;
+  font-size: 0.875rem;
+  line-height: 1.6;
   white-space: pre-wrap;
   word-wrap: break-word;
   color: #0f172a;
@@ -300,6 +300,40 @@
 
 .user-message .message-text {
   color: white;
+}
+
+.message-link {
+  color: #06b6d4;
+  text-decoration: underline;
+  text-decoration-color: rgba(6, 182, 212, 0.4);
+  text-underline-offset: 2px;
+  transition: all 0.2s ease;
+  word-break: break-all;
+}
+
+.message-link:hover {
+  color: #0891b2;
+  text-decoration-color: #0891b2;
+}
+
+[data-theme='dark'] .message-link {
+  color: #22d3ee;
+  text-decoration-color: rgba(34, 211, 238, 0.4);
+}
+
+[data-theme='dark'] .message-link:hover {
+  color: #06b6d4;
+  text-decoration-color: #06b6d4;
+}
+
+.user-message .message-link {
+  color: #ffffff;
+  text-decoration-color: rgba(255, 255, 255, 0.6);
+}
+
+.user-message .message-link:hover {
+  color: #e0f2fe;
+  text-decoration-color: #e0f2fe;
 }
 
 .message-time {
@@ -387,7 +421,7 @@
 
 /* Quick Actions */
 .chatbot-quick-actions {
-  padding: 1.5rem 2rem;
+  padding: 1rem 1.5rem;
   background: linear-gradient(to top, #f8fafc 0%, #ffffff 100%);
   border-top: 1px solid #e2e8f0;
 }
@@ -398,10 +432,10 @@
 }
 
 .quick-actions-title {
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: #475569;
-  margin: 0 0 1rem 0;
+  margin: 0 0 0.75rem 0;
   letter-spacing: -0.01em;
 }
 
@@ -420,11 +454,11 @@
 }
 
 .quick-action-btn {
-  padding: 1rem 1.5rem;
+  padding: 0.75rem 1.25rem;
   background: #ffffff;
   border: 2px solid #e2e8f0;
   border-radius: 16px;
-  font-size: 1rem;
+  font-size: 0.875rem;
   color: #0f172a;
   cursor: pointer;
   text-align: left;
@@ -471,11 +505,11 @@
 
 /* Input Container */
 .chatbot-input-container {
-  padding: 1.5rem 2rem;
+  padding: 1rem 1.5rem;
   background: #ffffff;
   border-top: 1px solid #e2e8f0;
   display: flex;
-  gap: 1rem;
+  gap: 0.75rem;
   align-items: center;
 }
 
@@ -491,10 +525,10 @@
 
 .chatbot-input {
   flex: 1;
-  padding: 1.125rem 1.5rem;
+  padding: 0.75rem 1.25rem;
   border: 2px solid #e2e8f0;
-  border-radius: 28px;
-  font-size: 1.0625rem;
+  border-radius: 24px;
+  font-size: 0.9375rem;
   outline: none;
   transition: all 0.2s ease;
   background: #f8fafc;
@@ -533,8 +567,8 @@
 }
 
 .chatbot-send-btn {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: #06b6d4;
   border: 2px solid #06b6d4;
@@ -543,7 +577,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);
@@ -566,8 +600,8 @@
 /* Responsive */
 @media (max-width: 1024px) {
   .chatbot-panel {
-    width: 580px;
-    height: 720px;
+    width: 420px;
+    height: 560px;
   }
 }
 
@@ -583,42 +617,42 @@
   }
 
   .chatbot-header {
-    padding: 1.5rem;
-    min-height: 90px;
+    padding: 1rem 1.25rem;
+    min-height: 70px;
   }
 
   .chatbot-title {
-    font-size: 1.25rem;
+    font-size: 1rem;
   }
 
   .chatbot-subtitle {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
   }
 
   .chatbot-messages {
-    padding: 1.5rem;
-    gap: 1.25rem;
+    padding: 1rem 1.25rem;
+    gap: 1rem;
   }
 
   .message-content {
-    padding: 1rem 1.25rem;
+    padding: 0.75rem 1rem;
     max-width: 85%;
   }
 
   .chatbot-input-container {
-    padding: 1.25rem;
-    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    gap: 0.625rem;
   }
 
   .chatbot-input {
-    padding: 1rem 1.25rem;
-    font-size: 1rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
   }
 
   .chatbot-send-btn {
-    width: 52px;
-    height: 52px;
-    font-size: 1.375rem;
+    width: 44px;
+    height: 44px;
+    font-size: 1.125rem;
   }
 }
 

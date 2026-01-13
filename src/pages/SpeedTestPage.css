@@ -36,7 +36,7 @@
 
 /* HEADER - Minimalist */
 .speed-test-header {
-  padding: 4rem 2rem 2rem;
+  padding: 1rem 2rem 0.75rem;
   text-align: center;
   background: linear-gradient(180deg, #0a0a0f 0%, rgba(16, 185, 129, 0.03) 100%);
   border-bottom: 1px solid rgba(16, 185, 129, 0.1);
@@ -53,13 +53,11 @@
 }
 
 .speed-test-header h1 {
-  font-size: 2.5rem;
-  font-weight: 300;
-  letter-spacing: 4px;
-  text-transform: uppercase;
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: #22d3ee;
-  margin: 0 0 1rem 0;
-  font-family: 'Courier New', monospace;
+  margin: 0 0 0.5rem 0;
 }
 
 [data-theme='dark'] .speed-test-header h1 {
@@ -72,12 +70,12 @@
 
 .speed-test-description {
   color: #cbd5e1;
-  font-size: 0.95rem;
+  font-size: 0.6875rem;
   max-width: 600px;
   margin: 0 auto;
-  line-height: 1.6;
-  font-weight: 300;
-  letter-spacing: 0.5px;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: 0.1px;
 }
 
 [data-theme='dark'] .speed-test-description {
@@ -92,9 +90,9 @@
 .speed-test-card {
   background: #111827;
   border: 1px solid #1f2937;
-  border-radius: 0;
-  padding: 3rem 2rem;
-  margin: 2rem 0;
+  border-radius: 8px;
+  padding: 0.875rem 0.875rem;
+  margin: 0.875rem 0;
   position: relative;
   box-shadow: none;
   width: 100%;
@@ -113,8 +111,8 @@
 
 /* SPEEDOMETER - Minimalist Design */
 .speedometer-container {
-  margin: 3rem 0;
-  padding: 2rem;
+  margin: 1rem 0;
+  padding: 0.75rem;
   background: transparent;
   border: none;
   border-radius: 0;
@@ -129,8 +127,8 @@
 }
 
 .speedometer-wrapper {
-  width: 350px;
-  height: 200px;
+  width: 220px;
+  height: 125px;
   margin: 0 auto;
   filter: none;
   animation: none;
@@ -167,11 +165,11 @@
 }
 
 .speedometer-number {
-  font-size: 4rem;
-  font-weight: 200;
+  font-size: 1.5rem;
+  font-weight: 600;
   color: #10b981;
   font-family: 'Courier New', monospace;
-  letter-spacing: 2px;
+  letter-spacing: 0.2px;
   min-width: auto;
   text-shadow: none;
   animation: none;
@@ -288,8 +286,8 @@
 .speed-test-results {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-  margin: 2rem 0;
+  gap: 0.5rem;
+  margin: 0.875rem 0;
   padding: 0;
   background: transparent;
   border: none;
@@ -306,15 +304,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 2rem 1.5rem;
+  padding: 0.625rem 0.5rem;
   background: #1f2937;
   border: 1px solid #374151;
-  border-radius: 0;
+  border-radius: 8px;
   transition: all 0.2s ease;
   position: relative;
   overflow: hidden;
   transform: none;
-  min-height: 160px;
+  min-height: 75px;
   justify-content: flex-start;
 }
 
@@ -351,12 +349,12 @@
 }
 
 .speed-label {
-  font-size: 0.75rem;
+  font-size: 0.5rem;
   color: #9ca3af;
-  margin-bottom: 1.25rem;
-  font-weight: 400;
+  margin-bottom: 0.3rem;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 3px;
+  letter-spacing: 0.8px;
   font-family: 'Courier New', monospace;
   white-space: nowrap;
   overflow: hidden;
@@ -371,18 +369,18 @@
 }
 
 .speed-value {
-  font-size: 3rem;
-  font-weight: 200;
+  font-size: 1.25rem;
+  font-weight: 600;
   color: #10b981;
-  margin-bottom: 1rem;
+  margin-bottom: 0.3rem;
   letter-spacing: 0;
-  line-height: 1.2;
+  line-height: 1.15;
   font-family: 'Courier New', monospace;
   text-shadow: none;
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.15rem;
   flex-wrap: nowrap;
   white-space: nowrap;
   overflow: visible;
@@ -399,14 +397,14 @@
 
 .speed-unit {
   display: inline-block;
-  font-size: 1rem;
-  font-weight: 400;
+  font-size: 0.5625rem;
+  font-weight: 500;
   color: #9ca3af;
   line-height: 1;
-  margin-left: 0;
+  margin-left: 0.15rem;
   vertical-align: baseline;
   flex-shrink: 0;
-  letter-spacing: 1px;
+  letter-spacing: 0.15px;
 }
 
 [data-theme='light'] .speed-unit {
@@ -470,22 +468,22 @@
 
 /* TEST BUTTON - Minimalist */
 .speed-test-button {
-  padding: 1rem 3rem;
-  font-size: 0.875rem;
+  padding: 0.75rem 2rem;
+  font-size: 0.8125rem;
   font-weight: 400;
   border-radius: 0;
   min-width: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  margin: 2rem 0;
+  gap: 0.625rem;
+  margin: 1.5rem 0;
   background: transparent;
   color: #10b981;
   box-shadow: none;
   transition: all 0.2s ease;
   text-transform: uppercase;
-  letter-spacing: 3px;
+  letter-spacing: 2.5px;
   border: 1px solid #10b981;
   position: relative;
   overflow: visible;
@@ -544,13 +542,13 @@
 /* RECOMMENDATIONS */
 .recommendations-container,
 .statistics-container {
-  margin-top: 2rem;
+  margin-top: 0.875rem;
   margin-left: 0;
   margin-right: 0;
-  padding: 2rem;
+  padding: 0.75rem 0.875rem;
   background: #111827;
   border: 1px solid #1f2937;
-  border-radius: 0;
+  border-radius: 8px;
   text-align: left;
   box-shadow: none;
   position: relative;
@@ -573,9 +571,9 @@
 
 .recommendations-title,
 .statistics-title {
-  font-size: 1.25rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.625rem;
   color: #f1f5f9;
   position: relative;
   z-index: 1;
@@ -605,19 +603,19 @@
 }
 
 .recommendations-list li {
-  padding: 1rem 1.25rem;
+  padding: 0.45rem 0.625rem;
   background: #1f2937;
   border: 1px solid #374151;
-  border-radius: 0;
+  border-radius: 6px;
   color: #d1d5db;
-  line-height: 1.6;
+  line-height: 1.3;
   border-left: 2px solid #10b981;
   transition: all 0.2s ease;
-  font-weight: 300;
+  font-weight: 400;
   position: relative;
   overflow: hidden;
-  font-size: 0.875rem;
-  letter-spacing: 0.5px;
+  font-size: 0.625rem;
+  letter-spacing: 0.1px;
   word-wrap: break-word;
   word-break: break-word;
   overflow-wrap: break-word;
@@ -652,25 +650,25 @@
 /* STATISTICS - Minimal & Clean */
 .statistics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 0.45rem;
   position: relative;
   z-index: 1;
   isolation: isolate;
 }
 
 .stat-item {
-  padding: 1.5rem;
+  padding: 0.625rem 0.45rem;
   background: #1e293b;
   border: 1px solid #334155;
-  border-radius: 12px;
+  border-radius: 8px;
   text-align: center;
   transition: all 0.2s ease;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  min-height: 120px;
+  min-height: 65px;
   position: relative;
   overflow: hidden;
 }
@@ -704,13 +702,13 @@
 }
 
 .stat-label {
-  font-size: 0.8125rem;
+  font-size: 0.5625rem;
   color: #cbd5e1;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.2rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  line-height: 1.4;
+  line-height: 1.1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -727,15 +725,15 @@
 }
 
 .stat-value {
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 0.9375rem;
+  font-weight: 600;
   color: #06b6d4;
-  line-height: 1.2;
+  line-height: 1.15;
   display: flex;
   align-items: baseline;
   justify-content: center;
   flex-wrap: nowrap;
-  gap: 0.25rem;
+  gap: 0.15rem;
   flex-shrink: 0;
   white-space: nowrap;
   overflow: visible;
@@ -780,11 +778,11 @@
 
 /* HISTORY */
 .history-container {
-  margin-top: 2rem;
-  padding: 2rem;
+  margin-top: 0.875rem;
+  padding: 0.625rem 0.75rem;
   background: #111827;
   border: 1px solid #1f2937;
-  border-radius: 0;
+  border-radius: 8px;
   box-shadow: none;
   position: relative;
   overflow: hidden;
@@ -802,13 +800,13 @@
 
 .history-toggle-btn {
   width: 100%;
-  padding: 1rem 1.5rem;
+  padding: 0.45rem 0.625rem;
   background: #1f2937;
   border: 1px solid #374151;
-  border-radius: 0;
+  border-radius: 6px;
   color: #d1d5db;
-  font-weight: 400;
-  font-size: 0.875rem;
+  font-weight: 500;
+  font-size: 0.625rem;
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
@@ -817,7 +815,7 @@
   position: relative;
   z-index: 1;
   text-transform: uppercase;
-  letter-spacing: 2px;
+  letter-spacing: 0.2px;
   font-family: 'Courier New', monospace;
 }
 
@@ -871,10 +869,10 @@
 }
 
 .history-item {
-  padding: 1rem 1.25rem;
+  padding: 0.45rem 0.625rem;
   background: #1f2937;
   border: 1px solid #374151;
-  border-radius: 0;
+  border-radius: 6px;
   border-left: 2px solid #10b981;
   transition: all 0.2s ease;
   box-shadow: none;
@@ -882,8 +880,8 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  min-height: 60px;
+  gap: 0.25rem;
+  min-height: auto;
 }
 
 [data-theme='light'] .history-item {
@@ -908,17 +906,17 @@
 }
 
 .history-date {
-  font-size: 0.75rem;
+  font-size: 0.5rem;
   color: #9ca3af;
   margin-bottom: 0;
-  font-weight: 400;
-  letter-spacing: 1px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
   font-family: 'Courier New', monospace;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   flex-shrink: 0;
-  line-height: 1.4;
+  line-height: 1.1;
 }
 
 [data-theme='light'] .history-date {
@@ -928,40 +926,43 @@
 .history-metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  color: #d1d5db;
-  font-weight: 300;
+  gap: 0.15rem;
+  font-size: 0.625rem;
+  color: #e5e7eb;
+  font-weight: 500;
   align-items: center;
   width: 100%;
-  line-height: 1.6;
+  line-height: 1.2;
 }
 
 [data-theme='light'] .history-metrics {
-  color: #4b5563;
+  color: #1f2937;
 }
 
 .history-metrics span {
-  padding: 0.375rem 0.75rem;
+  padding: 0.125rem 0.35rem;
   background: #374151;
   border: 1px solid #4b5563;
-  border-radius: 0;
-  font-weight: 400;
+  border-radius: 4px;
+  font-weight: 500;
   transition: all 0.2s ease;
   font-family: 'Courier New', monospace;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.1px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   flex-shrink: 0;
   display: inline-block;
-  line-height: 1.4;
+  line-height: 1.1;
   max-width: 100%;
+  color: #e5e7eb !important;
+  font-size: 0.5625rem;
 }
 
 [data-theme='light'] .history-metrics span {
   background: #f3f4f6;
   border-color: #e5e7eb;
+  color: #1f2937 !important;
 }
 
 .history-metrics span:hover {
@@ -1309,10 +1310,10 @@
 
 .action-btn {
   flex: 1;
-  min-width: 120px;
-  padding: 0.875rem 1.5rem;
+  min-width: 100px;
+  padding: 0.625rem 1.25rem;
   border-radius: 10px;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -1412,36 +1413,60 @@
   }
 
   .speed-test-header {
-    padding: 3rem 1.5rem 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .speed-test-header h1 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .speed-test-description {
+    font-size: 0.75rem;
   }
 
   .speed-test-card {
-    margin: 1.5rem 0;
-    padding: 1.5rem 1rem;
+    margin: 1rem 0;
+    padding: 1rem 0.875rem;
   }
 
   .speed-test-results {
-    margin: 1.5rem 0;
-    gap: 1rem;
+    margin: 1rem 0;
+    gap: 0.625rem;
   }
 
   .recommendations-container,
   .statistics-container {
-    margin-top: 1.5rem;
-    padding: 1.5rem;
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+  }
+  
+  .statistics-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.625rem;
   }
   
   .speed-test-header h1 {
-    font-size: 1.75rem;
+    font-size: 1.375rem;
   }
   
   .speedometer-wrapper {
-    width: 280px;
-    height: 160px;
+    width: 240px;
+    height: 140px;
   }
   
   .speedometer-number {
-    font-size: 3rem;
+    font-size: 1.75rem;
+  }
+  
+  .speedometer-unit {
+    font-size: 0.5625rem;
+  }
+  
+  .speedometer-container {
+    margin: 1rem 0;
+    padding: 0.75rem;
   }
   
   .speed-test-results {
@@ -1450,13 +1475,41 @@
   }
   
   .speed-value {
-    font-size: 2.5rem;
+    font-size: 1.25rem;
+  }
+  
+  .speed-label {
+    font-size: 0.5625rem;
+    margin-bottom: 0.375rem;
+  }
+  
+  .speed-unit {
+    font-size: 0.625rem;
+  }
+  
+  .speed-result {
+    padding: 0.75rem 0.5rem;
+    min-height: 85px;
+  }
+  
+  .stat-value {
+    font-size: 1rem;
+  }
+  
+  .stat-label {
+    font-size: 0.625rem;
+    margin-bottom: 0.25rem;
+  }
+  
+  .stat-item {
+    padding: 0.75rem 0.5rem;
+    min-height: 70px;
   }
   
   .speed-test-button {
     width: 100%;
-    padding: 1rem 2rem;
-    margin: 1.5rem 0;
+    padding: 0.75rem 1.5rem;
+    margin: 1.25rem 0;
   }
   
   .results-modal {
@@ -1466,28 +1519,39 @@
   }
 
   .history-container {
-    padding: 1.5rem 1rem;
-    margin: 1rem 0;
+    padding: 0.75rem 0.875rem;
+    margin: 0.875rem 0;
+  }
+  
+  .history-toggle-btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.6875rem;
   }
 
   .history-item {
-    padding: 0.875rem 1rem;
+    padding: 0.5rem 0.75rem;
     min-height: auto;
+    gap: 0.25rem;
   }
 
   .history-metrics {
-    gap: 0.375rem;
-    font-size: 0.8125rem;
+    gap: 0.2rem;
+    font-size: 0.6875rem;
   }
 
   .history-metrics span {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.75rem;
-    max-width: calc(50% - 0.25rem);
+    padding: 0.15rem 0.4rem;
+    font-size: 0.625rem;
+    max-width: calc(50% - 0.2rem);
+    color: #e5e7eb !important;
+  }
+
+  [data-theme='light'] .history-metrics span {
+    color: #1f2937 !important;
   }
 
   .history-date {
-    font-size: 0.6875rem;
+    font-size: 0.5625rem;
   }
 
   .results-modal-header {

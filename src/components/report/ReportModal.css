@@ -318,8 +318,8 @@
 }
 
 .form-actions .btn {
-  padding: 0.875rem 1.75rem;
-  font-size: 0.9375rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
   font-weight: 600;
   border-radius: 8px;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -329,7 +329,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 100px;
+  min-width: 90px;
   letter-spacing: 0.025em;
 }
 

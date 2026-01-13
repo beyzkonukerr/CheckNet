@@ -5,8 +5,11 @@ import { ShareService } from '../services/shareService';
 import { ExportService } from '../services/exportService';
 import { NotificationService } from '../services/notificationService';
 import { SpeedTestResult } from '../types';
+import { SEO } from '../components/layout/SEO';
+import { useToastContext } from '../contexts/ToastContext';
 
 export function SpeedTestPage() {
+  const toast = useToastContext();
   const [isRunning, setIsRunning] = useState(false);
   const [downloadSpeed, setDownloadSpeed] = useState<number | null>(null);
   const [uploadSpeed, setUploadSpeed] = useState<number | null>(null);
@@ -99,7 +102,10 @@ export function SpeedTestPage() {
       setCurrentTestPhase('Test tamamlandı!');
       setLastTestResult(result);
       
-      // Show notification
+      // Show toast notification
+      toast.success(`Hız testi tamamlandı! İndirme: ${result.downloadSpeed.toFixed(2)} Mbps, Yükleme: ${result.uploadSpeed.toFixed(2)} Mbps`);
+      
+      // Show browser notification
       try {
         await NotificationService.notifySpeedTestComplete({
           downloadSpeed: result.downloadSpeed,
@@ -128,6 +134,7 @@ export function SpeedTestPage() {
         ? error.message 
         : 'Hız testi başarısız oldu. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.';
       setError(errorMessage);
+      toast.error(errorMessage);
       setCurrentTestPhase('');
     } finally {
       setIsRunning(false);
@@ -216,10 +223,15 @@ export function SpeedTestPage() {
   };
 
   return (
-    <div className="page-container">
-      <div className="container">
-        <div className="speed-test-header">
-          <h1 className="section-title">İnternet Hız Testi</h1>
+    <>
+      <SEO 
+        title="Hız Testi"
+        description="İnternet bağlantınızın gerçek hızını ölçün. Download, upload ve ping değerlerinizi test edin."
+      />
+      <div className="page-container">
+        <div className="container">
+          <div className="speed-test-header">
+            <h1 className="section-title">İnternet Hız Testi</h1>
           <p className="speed-test-description">
             İnternet bağlantı hızınızı test edin. Download, upload ve ping değerlerinizi ölçün.
           </p>
@@ -626,7 +638,7 @@ export function SpeedTestPage() {
                     if (lastTestResult) {
                       const success = await ShareService.copyToClipboard(lastTestResult);
                       if (success) {
-                        alert('Sonuçlar panoya kopyalandı!');
+                        toast.success('Sonuçlar panoya kopyalandı!');
                       }
                     }
                   }}
@@ -656,7 +668,8 @@ export function SpeedTestPage() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 

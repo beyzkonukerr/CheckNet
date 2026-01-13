@@ -264,6 +264,22 @@ export interface AnonymizedReport {
   synced: boolean;
 }
 
+export interface ISPAnnouncement {
+  id?: number;
+  isp: ISP;
+  title: string;
+  content: string;
+  affectedRegions?: string[]; // İl/ilçe listesi
+  startTime?: number; // Arıza başlangıç zamanı (timestamp)
+  estimatedEndTime?: number; // Tahmini bitiş zamanı (timestamp)
+  actualEndTime?: number; // Gerçek bitiş zamanı (timestamp)
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  sourceUrl?: string; // ISS resmi sayfasından alınan URL
+  publishedAt: number; // Duyuru yayınlanma zamanı
+  lastUpdated: number; // Son güncelleme zamanı
+  status: 'active' | 'resolved' | 'cancelled';
+}
+
 
 
 

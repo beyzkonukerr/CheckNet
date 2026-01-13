@@ -9,6 +9,7 @@ Türkiye genelinde internet kesintilerini analiz eden, kullanıcı bildirimleriy
 - 🗺️ **İnteraktif Harita**: Türkiye haritası üzerinde kesinti görselleştirme
 - 📊 **İstatistikler**: Detaylı analiz ve grafikler
 - 🔄 **Otomatik Senkronizasyon**: İnternet gelince otomatik veri gönderimi
+- 📢 **ISS Duyuruları**: ISS'lerden gelen arıza duyurularını görüntüleme ve filtreleme
 - ⚡ **PWA**: Mobil ve masaüstünde native app deneyimi
 
 ## Teknolojiler
